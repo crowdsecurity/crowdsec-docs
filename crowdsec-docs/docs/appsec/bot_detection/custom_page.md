@@ -155,7 +155,7 @@ Three helpers fill the page from hooks, so one page can serve several hosts, lan
 | Helper | Type | Description |
 |---|---|---|
 | `SetChallengeTitle` | `func(title str)` | Sets `{{.Title}}`. At most 256 bytes. |
-| `SetChallengeMeta` | `func(key str, value str)` | Adds a `<meta>` tag to `{{.Meta}}`, or replaces the value of one already set. `key` is `description`, or starts with `og:` or `twitter:` (lowercase). Open Graph keys are written with `property=`, the others with `name=`. At most 32 tags, and 2048 bytes per value. |
+| `SetChallengeMeta` | `func(key str, value str)` | Adds a `<meta>` tag to `{{.Meta}}`, or replaces the value of one already set. `key` can be any name made of letters, digits, `_`, `:`, `.` and `-`. Keys starting with `og:`, `fb:`, `article:`, `book:`, `profile:`, `music:` or `video:` are written with `property=`, the others with `name=`. The helper can't write `http-equiv` tags. At most 32 tags, and 2048 bytes per value. |
 | `SetChallengeTemplateVar` | `func(name str, value str)` | Sets `{{.Vars.NAME}}`. `name` starts with a letter or underscore, followed by letters, digits or underscores. At most 32 variables, and 2048 bytes per value. |
 
 A call that breaks one of these limits is ignored, and CrowdSec logs an `unable to apply appsec … expr` error with the reason. The rest of the hook still runs.
