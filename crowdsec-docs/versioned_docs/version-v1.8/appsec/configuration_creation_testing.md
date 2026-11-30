@@ -22,12 +22,12 @@ Use the `appsec_configs` parameter to load multiple configurations that work tog
 
 In the following example we have two configurations:
 - One with [CrowdSec default AppSec rules ↗️](https://app.crowdsec.net/hub/author/crowdsecurity/waf-configurations/appsec-default) running in in-band mode
-- The other for the [CRS rules ↗️](https://app.crowdsec.net/hub/author/crowdsecurity/collections/appsec-crs) that run in out-of-band mode by default
+- The other for the [CRS rules ↗️](https://app.crowdsec.net/hub/author/crowdsecurity/collections/crs-4.31) that run in out-of-band mode by default
 
 ```yaml title="/etc/crowdsec/acquis.d/appsec.yaml"
 appsec_configs:
   - crowdsecurity/appsec-default    # In-band virtual patching
-  - crowdsecurity/crs               # Out-of-band detection based on ModSec CRS - from crowdsecurity/appsec-crs collection
+  - crowdsecurity/crs-4.31          # Out-of-band detection based on OWASP CRS 4.31 - from crowdsecurity/crs-4.31 collection
 labels:
   type: appsec
 listen_addr: 127.0.0.1:7422
@@ -37,8 +37,9 @@ source: appsec
 :::info
 CrowdSec AppSec collections are available on [CrowdSec Hub ↗️](https://app.crowdsec.net/hub/collections?filters=search%3Dappsec) and kept up to date.
 
-For example the CRS collection: `sudo cscli collections install crowdsecurity/appsec-crs`.
-This collection installs OWASP CRS in out-of-band and adds a scenario to ban IPs triggering multiple rules.
+For example the CRS collection: `sudo cscli collections install crowdsecurity/crs-4.31`.
+This collection installs OWASP CRS 4.31 in out-of-band and adds a scenario to ban IPs triggering multiple rules.
+CRS collections are versioned: see the [CRS installation documentation](/appsec/crs/installation.md#choosing-a-crs-version) to pick a version.
 :::
 
 ### Using Custom Configurations

@@ -401,12 +401,12 @@ appsec:
       path: /
       appsec_configs:
         - crowdsecurity/appsec-default
-        - crowdsecurity/crs
+        - crowdsecurity/crs-4.31
       labels:
         type: appsec
   env:
     - name: COLLECTIONS
-      value: "crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-crs crowdsecurity/appsec-generic-rules"
+      value: "crowdsecurity/appsec-virtual-patching crowdsecurity/crs-4.31 crowdsecurity/appsec-generic-rules"
 lapi:
   env:
     - name: BOUNCER_KEY_traefik
