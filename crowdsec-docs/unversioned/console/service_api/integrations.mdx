@@ -104,6 +104,133 @@ integration). It authenticates with **HTTP Basic auth** using the credentials mi
 curl -i -u '<login>:<password>' https://admin.api.crowdsec.net/v1/integrations/INTEGRATIONID12345/content
 ```
 
+## Associate tags with an integration
+
+> Associate one or more existing tags with an integration
+
+:::info
+ - Tag management on integrations requires a key with **integrations** scope and write access, otherwise the API returns `403 Forbidden`.
+ - The tags must already exist; create them with the [tags](/u/console/service_api/tags) endpoints.
+:::
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+curl -i -H "x-api-key: ${KEY}" -X POST -H "Content-Type: application/json" \
+https://admin.api.crowdsec.net/v1/integrations/${INTEGRATION_ID}/tags \
+-d '{ "tags": ["production", "eu-west"] }'
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+INTEGRATION_ID = os.getenv('INTEGRATION_ID')
+
+from crowdsec_service_api import (
+    Integrations,
+    Server,
+    ApiKeyAuth,
+)
+from crowdsec_service_api.models import IntegrationAssociateTagsRequest
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = Integrations(base_url=Server.production_server.value, auth=auth)
+request = IntegrationAssociateTagsRequest(tags=["production", "eu-west"])
+try:
+    response = client.associate_tags_with_integration(integration_id=INTEGRATION_ID, request=request)
+    print(response.model_dump_json())
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/Integrations/operation/associateTagsWithIntegration)
+
+`modified_count` counts the tags that were associated, and `errors` lists the tags that do not exist.
+
+<details>
+  <summary>answer on success (<code>201 Created</code>)</summary>
+
+```json
+{
+  "modified_count": 1,
+  "errors": {
+    "eu-west": "Tag not found"
+  }
+}
+```
+
+</details>
+
+## Disassociate a tag from an integration
+
+> Remove a tag from an integration. The tag itself is not deleted, only its association with the integration.
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+curl -i -H "x-api-key: ${KEY}" -X DELETE -H "Content-Type: application/json" \
+https://admin.api.crowdsec.net/v1/integrations/${INTEGRATION_ID}/tags/production
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+INTEGRATION_ID = os.getenv('INTEGRATION_ID')
+
+from crowdsec_service_api import (
+    Integrations,
+    Server,
+    ApiKeyAuth,
+)
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = Integrations(base_url=Server.production_server.value, auth=auth)
+try:
+    client.disassociate_tags_with_integration(integration_id=INTEGRATION_ID, tag_name="production")
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/Integrations/operation/disassociateTagsWithIntegration)
+
+:::info
+On success the API returns `204 No Content` with an empty body. If the integration or the tag does not exist, the API returns `404 Not Found`.
+:::
+
 ## Managing integrations size limits with pagination
 
 Some firewalls or security devices impose strict limits on how many IP addresses can be imported or processed from an external blocklist. When a blocklist exceeds these limits, it can lead to incomplete imports or failures during updates. To address this, CrowdSec integrations support pagination, allowing you to fetch IPs in manageable chunks.
