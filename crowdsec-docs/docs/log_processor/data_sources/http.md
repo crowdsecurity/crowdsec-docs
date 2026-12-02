@@ -188,9 +188,9 @@ Optional, to use when `auth_type` is `mtls`.
 
 ### `tls.ca_cert`
 
-The CA certificate path.
+The path to the CA certificates used to verify client certificates.
 
-Optional, to use when `auth_type` is `mtls`.
+Required when `auth_type` is `mtls`. Only client certificates signed by a CA in this file are accepted. Since 1.8.3, the CAs trusted by the system are not used to verify client certificates.
 
 ### `custom_status_code`
 
