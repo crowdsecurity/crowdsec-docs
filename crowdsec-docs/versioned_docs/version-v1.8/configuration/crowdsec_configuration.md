@@ -295,6 +295,10 @@ prometheus:
   level: "(full|aggregated)"
   listen_addr: "<listen_address>"
   listen_port: "<listen_port>"
+pprof:
+  enabled: "(true|false)"
+  listen_addr: "<listen_address>"
+  listen_port: "<listen_port>"
 ```
 
 ### `common`
@@ -1375,4 +1379,38 @@ Prometheus listen url.
 > int
 
 Prometheus listen port.
+
+### `pprof`
+
+> Available since 1.8.3
+
+This section configures the listener for the Go [pprof](/observability/pprof.md) profiling endpoints (`/debug/pprof/`). It is used by the whole `crowdsec` process (Log Processor and Local API).
+
+```yaml
+pprof:
+  enabled: "(true|false)"
+  listen_addr: "<listen_address>"
+  listen_port: "<listen_port>"
+```
+
+The pprof endpoints have no authentication. Keep `listen_addr` on a loopback address, or restrict access to the port.
+
+`cscli support dump` collects profiles from this listener. `crowdsec -t` does not start it.
+
+Before 1.8.3, the pprof endpoints were served on the [`prometheus`](#prometheus) listener and could not be disabled.
+
+#### `enabled`
+> bool
+
+Enables the pprof listener. Defaults to `true`.
+
+#### `listen_addr`
+> string
+
+Address the pprof listener binds to. Defaults to `127.0.0.1`.
+
+#### `listen_port`
+> int
+
+Port the pprof listener binds to. Defaults to `6092`.
 
