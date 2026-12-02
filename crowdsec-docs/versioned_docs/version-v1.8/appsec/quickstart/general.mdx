@@ -194,7 +194,7 @@ You can [load multiple AppSec configurations](/appsec/configuration_creation_tes
 # /etc/crowdsec/acquis.d/appsec.yaml
 appsec_configs:
   - crowdsecurity/appsec-default    # Virtual patching rules (in-band)
-  - crowdsecurity/crs               # OWASP CRS rules (out-of-band)
+  - crowdsecurity/crs-4.31          # OWASP CRS rules (out-of-band), from the crowdsecurity/crs-4.31 collection
 labels:
   type: appsec
 listen_addr: 127.0.0.1:7422

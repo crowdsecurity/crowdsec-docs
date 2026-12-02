@@ -32,7 +32,7 @@ CrowdSec WAF supports multiple deployment strategies that can be implemented pro
 
 **Next Step**: Add comprehensive attack detection without performance impact
 
-- Add: [`crowdsecurity/appsec-crs`](https://app.crowdsec.net/hub/author/crowdsecurity/collections/appsec-crs) (out-of-band) alongside existing virtual patching
+- Add: a versioned CRS collection such as [`crowdsecurity/crs-4.31`](https://app.crowdsec.net/hub/author/crowdsecurity/collections/crs-4.31) (out-of-band) alongside existing virtual patching
 - Mode: Non-blocking analysis + behavioral banning
 - Coverage: OWASP Top 10 + comprehensive attack patterns + specific CVE protection
 - Performance: No latency impact ⚡
@@ -42,7 +42,7 @@ CrowdSec WAF supports multiple deployment strategies that can be implemented pro
 
 **Advanced**: Full blocking protection with comprehensive coverage
 
-- Modify: Use [`crowdsecurity/appsec-crs-inband`](https://app.crowdsec.net/hub/author/crowdsecurity/collections/appsec-crs-inband) for blocking CRS while keeping virtual patching
+- Modify: Use the in-band variant, such as [`crowdsecurity/crs-4.31-inband`](https://app.crowdsec.net/hub/author/crowdsecurity/collections/crs-4.31-inband), for blocking CRS while keeping virtual patching
 - Mode: Immediate blocking of all detected attacks (both generic and CVE-specific)
 - Coverage: Maximum protection with instant response 🛡️
 - Security: Dual-layer blocking - virtual patching handles specific vulnerabilities, CRS covers generic attack patterns
@@ -58,12 +58,16 @@ You can do so by using either official or custom CRS plugins. Refer to [this doc
 Enhance your existing virtual patching deployment by adding comprehensive attack detection as an additional security layer:
 
 ```bash title="Install CRS collection"
-sudo cscli collections install crowdsecurity/appsec-crs
+sudo cscli collections install crowdsecurity/crs-4.31
 ```
 
-The [`crowdsecurity/appsec-crs`](https://app.crowdsec.net/hub/author/crowdsecurity/collections/appsec-crs) collection includes:
+:::info
+CRS collections are versioned: `crowdsecurity/crs-4.31` ships CRS 4.31. Use the latest version available on the [Hub](https://app.crowdsec.net/hub/collections?filters=search%3Dcrs), and only install one CRS collection at a time. The legacy `crowdsecurity/appsec-crs` and `crowdsecurity/appsec-crs-inband` collections ship a very old CRS version and should be avoided. See [the CRS installation documentation](/appsec/crs/installation.md#choosing-a-crs-version) for more details.
+:::
 
-- **crowdsecurity/crs**: AppSec config that loads CRS rules in out-of-band mode
+The [`crowdsecurity/crs-4.31`](https://app.crowdsec.net/hub/author/crowdsecurity/collections/crs-4.31) collection includes:
+
+- **crowdsecurity/crs-4.31**: AppSec config that loads CRS rules in out-of-band mode
 - **crowdsecurity/crowdsec-appsec-outofband**: Scenario that bans IPs after 5+ out-of-band rule violations
 
 Update your WAF acquisition configuration to include both rule sets:
@@ -71,7 +75,7 @@ Update your WAF acquisition configuration to include both rule sets:
 ```yaml title="/etc/crowdsec/acquis.d/appsec.yaml"
 appsec_configs:
   - crowdsecurity/appsec-default # Virtual patching rules (in-band blocking)
-  - crowdsecurity/crs # OWASP CRS rules (out-of-band detection)
+  - crowdsecurity/crs-4.31 # OWASP CRS rules (out-of-band detection)
 labels:
   type: appsec
 listen_addr: 127.0.0.1:7422
@@ -109,7 +113,7 @@ Expected result: These requests should be immediately blocked with HTTP 403 Forb
 
 **Test 2: CRS Out-of-band Detection Layer**
 
-The `crowdsecurity/crs` collection brings general detection for OWASP top10 attacks, which can be tested:
+The `crowdsecurity/crs-4.31` collection brings general detection for OWASP top10 attacks, which can be tested:
 
 ```bash
 # Replace with your application URL
@@ -180,8 +184,12 @@ Expected results:
 For organizations requiring maximum protection, configure CRS rules to block requests immediately by installing the in-band CRS collection:
 
 ```bash title="Install CRS in-band collection"
-sudo cscli collections install crowdsecurity/appsec-crs-inband
+sudo cscli collections install crowdsecurity/crs-4.31-inband
 ```
+
+:::warning
+Make sure to install the in-band collection matching the CRS version of your out-of-band collection: only one CRS version must be installed at a time.
+:::
 
 :::info
 
@@ -198,7 +206,7 @@ Modify your acquisition to use the in-band CRS configuration:
 ```yaml title="/etc/crowdsec/acquis.d/appsec.yaml"
 appsec_configs:
   - crowdsecurity/appsec-default # Virtual patching rules (in-band blocking)
-  - crowdsecurity/crs-inband # OWASP CRS rules (in-band blocking)
+  - crowdsecurity/crs-4.31-inband # OWASP CRS rules (in-band blocking)
 labels:
   type: appsec
 listen_addr: 127.0.0.1:7422

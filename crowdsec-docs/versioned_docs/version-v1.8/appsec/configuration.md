@@ -42,7 +42,7 @@ name: custom/my-appsec-config
 inband_rules:
   - crowdsecurity/base-config
 outofband_rules:
-  - crowdsecurity/crs
+  - crowdsecurity/crs-4.31
 default_remediation: ban
 default_pass_action: allow
 blocked_http_code: 403
@@ -82,7 +82,7 @@ List of rule patterns to load as out-of-band rules. See [out-of-band rule proces
 
 ```yaml
 outofband_rules:
-  - crowdsecurity/crs
+  - crowdsecurity/crs-4.31
   - custom/detection-rules
 ```
 

@@ -20,6 +20,10 @@ If you serve multiple apps and want to change behaviour only on specific routes 
 
 :::
 
+:::info
+Customizations are tied to the CRS version you are running. When [upgrading to a new CRS version](/appsec/crs/installation.md#upgrading-to-a-new-crs-version), check that they are still valid: the format of variables you override (such as `tx.allowed_methods`) or the rule IDs you target can change between versions.
+:::
+
 ## Examples
 
 All the rules shown in the examples need to be put in a file `<name>-before.conf` in the directory `/var/lib/crowdsec/data/crs-plugins/<plugin-name>/`
