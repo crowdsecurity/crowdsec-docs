@@ -90,7 +90,7 @@ Write every key on every run, with a sentinel when the measurement is impossible
 
 **For a new detection:** a measurement you can describe, a named false-positive population, weight 0 under an experimental category, and membership of [`appsec-bot-challenge-detections-extra`](https://app.crowdsec.net/hub/author/crowdsecurity/collections/appsec-bot-challenge-detections-extra).
 
-**For a new good-bot exclusion:** the crawler must publish verifiable IP ranges, or support forward-confirmed reverse DNS. `MatchKnownBot()` verifies the network, never the User-Agent, so a bot identifiable only by its UA cannot be exempted. Add the bot description file under `legit_bots/` and declare it in the config's `data:` section, as described in [Authoring your own known-bot files](/appsec/bot_detection/customization.md#authoring-your-own-known-bot-files).
+**For a new good-bot exclusion:** the crawler must publish verifiable IP ranges or AS numbers, or support forward-confirmed reverse DNS. `MatchKnownBot()` verifies the network, never the User-Agent, so a bot identifiable only by its UA cannot be exempted. Add the bot description file under `legit_bots/` and declare it in the config's `data:` section, as described in [Authoring your own known-bot files](/appsec/bot_detection/customization.md#authoring-your-own-known-bot-files).
 
 ## Collection membership
 
