@@ -160,7 +160,7 @@ Three helpers fill the page from hooks, so one page can serve several hosts, lan
 
 A call that breaks one of these limits is ignored, and CrowdSec logs an `unable to apply appsec … expr` error with the reason. The rest of the hook still runs.
 
-Set page values in `pre_eval`. The page is built when `SendChallenge()` runs, so a value set after that, in the same hook or a later one, doesn't reach the visitor. The helpers are also available in `post_eval` and `on_challenge`, where they only work when called before `SendChallenge()` in that hook. A client that's challenged again from `on_challenge` (see [Re-challenge a returning client](customization.md#re-challenge-a-returning-client-whose-fingerprint-looks-off)) only gets values set in `on_challenge`, because `pre_eval` doesn't run for that request.
+Set page values in `pre_eval`. The page is built when `SendChallenge()` runs, so a value set after that, in the same hook or a later one, doesn't reach the visitor. The bot detection collection calls `SendChallenge()` in its own `post_eval`, which runs before your overlay's, so a helper in your `post_eval` has no effect. In `on_challenge`, the helpers only work when called before `SendChallenge()` in that hook. A client that's challenged again from `on_challenge` (see [Re-challenge a returning client](customization.md#re-challenge-a-returning-client-whose-fingerprint-looks-off)) only gets values set in `on_challenge`, because `pre_eval` doesn't run for that request.
 
 The following overlay sets the page, a title and a description per host, and the French version of the [example page](#example-page) for visitors whose browser prefers French:
 
@@ -235,10 +235,13 @@ An unusable page stops CrowdSec from loading the configuration, with an `invalid
 - The path is absolute, or leaves the data directory.
 - The page has a template syntax error.
 - The page doesn't contain `{{.CrowdsecChallenge}}`. The placeholder must be rendered, so placing it inside a `{{if}}` that's false when CrowdSec checks the page counts as missing.
+- The page fails to render with every value empty, for example `{{slice .Vars.ref 0 8}}`. Guard it: `{{if .Vars.ref}}…{{end}}`.
+
+`systemctl reload` checks the configuration first: when it fails, CrowdSec keeps running with the previous page. `systemctl restart` stops CrowdSec before the check, so it stays stopped, and the bouncer applies its AppSec failure setting to every request, which by default lets them all through unchallenged.
 
 ### Visitors get the built-in page
 
-Your page loaded, but failed while rendering a specific request, for example `{{slice .Vars.ref 0 8}}` with a value shorter than 8 characters. CrowdSec serves the built-in page for that request, so the visitor is still challenged, and logs a warning with the template error at most once a minute:
+Your page loaded, but failed while rendering a specific request, for example `{{if .Vars.ref}}{{slice .Vars.ref 0 8}}{{end}}` with a value shorter than 8 characters. CrowdSec serves the built-in page for that request, so the visitor is still challenged, and logs a warning with the template error at most once a minute:
 
 ```
 level=warning msg="custom challenge page failed to render, serving the built-in page instead (logged at most once per 1m0s): …"
