@@ -25,7 +25,8 @@ A decision requires `duration`, `origin`, `scenario`, `scope`, `type`, `value` a
 
 Your `<org_id>` is returned by [`/info`](/u/console/service_api/authentication). An
 `<engine_id>` is the engine's machine id (Security Engines page); a `<tag>` is simply the tag string
-you assigned to your engines (e.g. `env:prod`). The Service API does not enumerate them.
+you assigned to your engines (e.g. `env:prod`). List them with
+[Get Engines](/u/console/service_api/engines#get-engines) and [Get Tags](/u/console/service_api/tags#get-tags).
 
 ```bash
 # Ban 1.2.3.4 for 4h across the whole organization

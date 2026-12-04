@@ -1,0 +1,118 @@
+---
+id: quotas
+title: "Service API: quotas"
+sidebar_label: Quotas
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+:::info
+ - We're assuming your API key is set in the environment variable `$KEY` with the necessary permissions.
+ - The `quotas` endpoint requires a key with **quotas** scope and read access, otherwise the API returns `403 Forbidden`.
+:::
+
+A **quota** caps how many times your Organization can perform a given operation, such as creating blocklists or
+integrations, or querying the CTI. Limits depend on your plan; this endpoint is read-only and reports each limit
+together with its current usage.
+
+### Get Quotas
+
+> Get the quotas of your Organization and their current usage
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+curl -i -H "x-api-key: ${KEY}" -X GET -H "Content-Type: application/json" \
+https://admin.api.crowdsec.net/v1/quotas
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+
+from crowdsec_service_api import (
+    Quotas,
+    Server,
+    ApiKeyAuth,
+)
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = Quotas(base_url=Server.production_server.value, auth=auth)
+try:
+    response = client.get_quotas()
+    print(response.model_dump_json())
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/Quotas/operation/getQuotas)
+
+The response has two parts:
+
+ - `items` holds one entry per operation, with its `usage`, its `limit` and whether it is `unlimited`. An unlimited
+   quota has a `limit` of `-1`.
+ - `cti` summarizes the CTI IP lookups of the current period: `quota_type` is `free_quota` or `paid_quota`, and
+   `limit` is absent when the quota is unlimited.
+
+| `operation` | Counts |
+|---|---|
+| `blocklists_create` | blocklists created by your Organization |
+| `allowlists_create` | allowlists created by your Organization |
+| `blocklists_subscriptions_free` | subscriptions to free blocklists |
+| `blocklists_subscriptions_premium` | subscriptions to premium blocklists |
+| `blocklists_subscriptions_platinum` | subscriptions to platinum blocklists |
+| `keys_create` | API keys created |
+| `integrations_create` | integrations created |
+| `cves_subscriptions` | CVE subscriptions |
+| `fingerprints_subscriptions` | fingerprint subscriptions |
+| `vendors_subscriptions` | vendor subscriptions |
+| `aia_ips_observed` | IPs monitored by your Am I Attacking configurations |
+| `cti_read_ip` | CTI IP lookups in the current period |
+
+<details>
+  <summary>answer on success</summary>
+
+```json
+{
+  "items": [
+    {
+      "operation": "blocklists_create",
+      "usage": 0,
+      "limit": 0,
+      "unlimited": false
+    },
+    {
+      "operation": "cti_read_ip",
+      "usage": 0,
+      "limit": 0,
+      "unlimited": false
+    }
+  ],
+  "cti": {
+    "quota_type": "free_quota",
+    "limit": 0,
+    "unlimited": false,
+    "usage": 0
+  }
+}
+```
+
+</details>

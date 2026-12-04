@@ -573,11 +573,16 @@ const sidebarsUnversionedConfig: SidebarConfig = {
 			items: [
 				"console/service_api/authentication",
 				"console/service_api/engines",
+				"console/service_api/tags",
 				"console/service_api/blocklists",
 				"console/service_api/allowlists",
 				"console/service_api/integrations",
 				"console/service_api/decisions",
 				"console/service_api/metrics",
+				"console/service_api/quotas",
+				"console/service_api/am_i_attacking",
+				"console/service_api/notifications",
+				"console/service_api/issues",
 				{
 					type: "category",
 					label: "SDKs",

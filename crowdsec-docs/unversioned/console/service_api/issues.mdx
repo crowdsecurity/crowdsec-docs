@@ -1,0 +1,559 @@
+---
+id: issues
+title: "Service API: issues"
+sidebar_label: Issues
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+:::info
+ - We're assuming your API key is set in the environment variable `$KEY` with the necessary permissions.
+ - The `issues` endpoints require a key with **issues** scope: read access for the `GET` methods, write access to update or close an issue.
+ - The `issue-types` endpoint requires a key with **issue-types** scope (read).
+ - Otherwise the API returns `403 Forbidden`.
+:::
+
+An **issue** is a problem the Console's [Stack Health](/u/console/stackhealth) monitoring found on
+your stack, such as a Security Engine that went offline or a Log Processor that reads no logs. Each issue
+concerns one entity (a Security Engine, a Log Processor, a blocklist integration), has a severity
+(`info`, `medium`, `high` or `critical`) and a status (`open`, `resolved` or `closed`). An **issue type**
+describes one kind of issue.
+
+## Issues
+
+### Get Issues
+
+> List the issues of your Organization
+
+All query parameters are optional. The list parameters can be repeated to pass several values.
+
+| Parameter | Description |
+|---|---|
+| `issues_type` | Issue types to keep, see [Get Issue Types](#get-issue-types) (e.g. `security_engine_offline`) |
+| `entity_ids` | IDs of the entities to keep. An issue matches on its own entity or on the Security Engine it belongs to |
+| `tags` | Keep the issues of the entities carrying one of these tags. Returns `404 Not Found` if no entity carries them |
+| `severities` | `info`, `medium`, `high`, `critical` |
+| `is_ignored` | `true` for ignored issues only, `false` for issues that are not ignored |
+| `status` | `open`, `resolved` or `closed` |
+| `include_hidden` | Include the issues hidden by another issue (e.g. "no activity" while the engine is offline). Default `false` |
+| `page`, `size` | Pagination. Default `page=1`, `size=50` (max `100`) |
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+curl -i -H "x-api-key: ${KEY}" -X GET -H "Content-Type: application/json" \
+"https://admin.api.crowdsec.net/v1/issues?status=open&severities=critical&severities=high&page=1&size=50"
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+
+from crowdsec_service_api import (
+    Issues,
+    Server,
+    ApiKeyAuth,
+)
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = Issues(base_url=Server.production_server.value, auth=auth)
+try:
+    response = client.get_issues(
+        issues_type=None,
+        entity_ids=None,
+        tags=None,
+        severities=["critical", "high"],
+        is_ignored=None,
+        status="open",
+        include_hidden=False,
+        page=1,
+        size=50,
+    )
+    print(response.model_dump_json())
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/Issues/operation/getIssues)
+
+<details>
+  <summary>answer on success</summary>
+
+```json
+{
+  "items": [
+    {
+      "uuid": "string",
+      "created_at": "2019-08-24T14:15:22Z",
+      "updated_at": "2019-08-24T14:15:22Z",
+      "last_triggered_at": "2019-08-24T14:15:22Z",
+      "opened_at": "2019-08-24T14:15:22Z",
+      "organization_id": "string",
+      "triggered_count": 1,
+      "status": "open",
+      "ignored_until": null,
+      "is_ignored": false,
+      "detail": {
+        "entity_id": "string",
+        "severity": "critical",
+        "version": "v1.6.3",
+        "os": {
+          "name": "string",
+          "version": "string",
+          "family": "string"
+        },
+        "last_login": "2019-08-22T07:06:21",
+        "issue_type": "security_engine_offline",
+        "name": "string",
+        "entity_type": "engine"
+      }
+    }
+  ],
+  "total": 0,
+  "page": 1,
+  "size": 1,
+  "pages": 0,
+  "links": {
+    "first": "/api/v1/users?limit=1&offset1",
+    "last": "/api/v1/users?limit=1&offset1",
+    "self": "/api/v1/users?limit=1&offset1",
+    "next": "/api/v1/users?limit=1&offset1",
+    "prev": "/api/v1/users?limit=1&offset1"
+  }
+}
+```
+
+</details>
+
+`detail` always holds `issue_type`, `entity_id`, `entity_type` and `severity`. Its other fields depend
+on `issue_type`: the example above is a `security_engine_offline` issue.
+
+
+### Get Issues Summary
+
+> Count the issues of your Organization by severity, type and status
+
+Accepts the same filters as [Get Issues](#get-issues), without `page` and `size`.
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+curl -i -H "x-api-key: ${KEY}" -X GET -H "Content-Type: application/json" \
+"https://admin.api.crowdsec.net/v1/issues/summary?status=open"
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+
+from crowdsec_service_api import (
+    Issues,
+    Server,
+    ApiKeyAuth,
+)
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = Issues(base_url=Server.production_server.value, auth=auth)
+try:
+    response = client.get_issues_summary(status="open")
+    print(response.model_dump_json())
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/Issues/operation/getIssuesSummary)
+
+<details>
+  <summary>answer on success</summary>
+
+```json
+{
+  "total_issues": 3,
+  "by_severity": [
+    {
+      "severity": "critical",
+      "count": 1
+    },
+    {
+      "severity": "high",
+      "count": 2
+    }
+  ],
+  "by_type": [
+    {
+      "issue_type": "log_processor_no_logs_read",
+      "count": 2
+    },
+    {
+      "issue_type": "security_engine_offline",
+      "count": 1
+    }
+  ],
+  "by_status": [
+    {
+      "status": "open",
+      "count": 3
+    }
+  ],
+  "ignored_issues": 0
+}
+```
+
+</details>
+
+
+### Get Issue
+
+> Retrieve a single issue, using the `uuid` returned by [Get Issues](#get-issues)
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+curl -i -H "x-api-key: ${KEY}" -X GET -H "Content-Type: application/json" \
+https://admin.api.crowdsec.net/v1/issues/${ISSUE_UUID}
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+ISSUE_UUID = os.getenv('ISSUE_UUID')
+
+from crowdsec_service_api import (
+    Issues,
+    Server,
+    ApiKeyAuth,
+)
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = Issues(base_url=Server.production_server.value, auth=auth)
+try:
+    response = client.get_issue(issue_uuid=ISSUE_UUID)
+    print(response.model_dump_json())
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/Issues/operation/getIssue)
+
+<details>
+  <summary>answer on success</summary>
+
+```json
+{
+  "uuid": "string",
+  "created_at": "2019-08-24T14:15:22Z",
+  "updated_at": "2019-08-24T14:15:22Z",
+  "last_triggered_at": "2019-08-24T14:15:22Z",
+  "opened_at": "2019-08-24T14:15:22Z",
+  "organization_id": "string",
+  "triggered_count": 1,
+  "status": "open",
+  "ignored_until": null,
+  "is_ignored": false,
+  "detail": {
+    "entity_id": "string",
+    "severity": "critical",
+    "version": "v1.6.3",
+    "os": {
+      "name": "string",
+      "version": "string",
+      "family": "string"
+    },
+    "last_login": "2019-08-22T07:06:21",
+    "issue_type": "security_engine_offline",
+    "name": "string",
+    "entity_type": "engine"
+  }
+}
+```
+
+</details>
+
+An unknown `issue_uuid` returns `404 Not Found`.
+
+
+### Update Issue
+
+> Change the status of an issue, or ignore it
+
+The body accepts three optional fields:
+
+ - `status`: the new status, `open`, `resolved` or `closed`.
+ - `is_ignored` and `ignored_until`: always sent together. Set `is_ignored` to `true` to ignore the issue until the `ignored_until` date, or indefinitely when `ignored_until` is `null`. Set `is_ignored` to `false` and `ignored_until` to `null` to stop ignoring it.
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+# Mark the issue as resolved
+curl -i -H "x-api-key: ${KEY}" -X PATCH -H "Content-Type: application/json" \
+https://admin.api.crowdsec.net/v1/issues/${ISSUE_UUID} \
+-d '{ "status": "resolved" }'
+
+# Ignore the issue until a given date
+curl -i -H "x-api-key: ${KEY}" -X PATCH -H "Content-Type: application/json" \
+https://admin.api.crowdsec.net/v1/issues/${ISSUE_UUID} \
+-d '{ "is_ignored": true, "ignored_until": "2026-12-31T00:00:00Z" }'
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+ISSUE_UUID = os.getenv('ISSUE_UUID')
+
+from crowdsec_service_api import (
+    Issues,
+    Server,
+    ApiKeyAuth,
+)
+from crowdsec_service_api.models import IssueUpdateRequest
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = Issues(base_url=Server.production_server.value, auth=auth)
+request = IssueUpdateRequest(
+    is_ignored=True,
+    ignored_until="2026-12-31T00:00:00Z",
+)
+try:
+    response = client.update_issue(issue_uuid=ISSUE_UUID, request=request)
+    print(response.model_dump_json())
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/Issues/operation/updateIssue)
+
+<details>
+  <summary>answer on success</summary>
+
+```json
+{
+  "uuid": "string",
+  "created_at": "2019-08-24T14:15:22Z",
+  "updated_at": "2019-08-24T14:15:22Z",
+  "last_triggered_at": "2019-08-24T14:15:22Z",
+  "opened_at": "2019-08-24T14:15:22Z",
+  "organization_id": "string",
+  "triggered_count": 1,
+  "status": "open",
+  "ignored_until": "2026-12-31T00:00:00Z",
+  "is_ignored": true,
+  "detail": {
+    "entity_id": "string",
+    "severity": "critical",
+    "version": "v1.6.3",
+    "os": {
+      "name": "string",
+      "version": "string",
+      "family": "string"
+    },
+    "last_login": "2019-08-22T07:06:21",
+    "issue_type": "security_engine_offline",
+    "name": "string",
+    "entity_type": "engine"
+  }
+}
+```
+
+</details>
+
+Sending only one of `is_ignored` and `ignored_until` returns `422 Unprocessable Entity`. An unknown
+`issue_uuid` returns `404 Not Found`.
+
+
+### Close Issue
+
+> Close an issue. The issue is not deleted: its status is set to `closed`.
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+curl -i -H "x-api-key: ${KEY}" -X DELETE -H "Content-Type: application/json" \
+https://admin.api.crowdsec.net/v1/issues/${ISSUE_UUID}
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+ISSUE_UUID = os.getenv('ISSUE_UUID')
+
+from crowdsec_service_api import (
+    Issues,
+    Server,
+    ApiKeyAuth,
+)
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = Issues(base_url=Server.production_server.value, auth=auth)
+try:
+    client.close_issue(issue_uuid=ISSUE_UUID)
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/Issues/operation/closeIssue)
+
+:::info
+On success the API returns `204 No Content` with an empty body.
+:::
+
+## Issue types
+
+### Get Issue Types
+
+> List the issue types the Console can raise
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+curl -i -H "x-api-key: ${KEY}" -X GET -H "Content-Type: application/json" \
+https://admin.api.crowdsec.net/v1/issue-types
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+
+from crowdsec_service_api import (
+    IssueTypes,
+    Server,
+    ApiKeyAuth,
+)
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = IssueTypes(base_url=Server.production_server.value, auth=auth)
+try:
+    response = client.get_issue_types()
+    print(response.model_dump_json())
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/IssueTypes/operation/getIssueTypes)
+
+<details>
+  <summary>answer on success</summary>
+
+```json
+{
+  "items": [
+    {
+      "issue_type": "security_engine_offline",
+      "label": "Security Engine: offline",
+      "description": "Security Engine is offline for more than 24 hours and cannot detect or block attacks.",
+      "severity": "critical",
+      "entity_type": "engine",
+      "solution_links": [
+        "string"
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+Use the `issue_type` values to filter [Get Issues](#get-issues) with `issues_type`. `solution_links`
+points to the troubleshooting guides for the issue.
