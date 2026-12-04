@@ -245,6 +245,8 @@ api:
       - agent-ou
 ```
 
+`ca_cert_path` is required: LAPI only accepts client certificates signed by a CA in this file. Since 1.8.3, the CAs trusted by the system are not used to verify client certificates.
+
 We also need to update our agent configuration to use a certificate to login to LAPI in `/etc/crowdsec/local_api_credentials.yaml`:
 
 ```yaml
