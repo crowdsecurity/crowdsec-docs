@@ -6,7 +6,7 @@ description: "Replace the built-in CrowdSec challenge page with your own HTML: w
 sidebar_position: 6
 ---
 
-The challenge page is what a visitor sees while CrowdSec checks their browser. You can replace the built-in page with your own HTML, to match your site's branding, language or wording. This page shows you how to write that page, load it, and fill it per request from hooks.
+The challenge page is what a visitor sees while CrowdSec checks their browser. You can replace the built-in page with your own HTML, to match your site's branding, language or wording.
 
 The challenge itself doesn't change: your page carries the same proof-of-work, fingerprint collection and cookie handling as the built-in one. To change what the challenge detects, see [Custom detection scripts](custom_js.md). To change who gets challenged, see [Customization & recipes](customization.md).
 
@@ -64,7 +64,7 @@ CrowdSec reads the file once, when it loads the configuration. After you edit th
 
 ### Where the file can live
 
-`template_path` must be a relative path that stays inside the data directory. CrowdSec refuses an absolute path, or a path that leaves the data directory with `..`. The page is served to every challenged visitor, so this keeps what can be published in one reviewable place. A symbolic link inside the data directory is followed, wherever it points.
+`template_path` must be a relative path that stays inside the data directory. CrowdSec refuses an absolute path, or a path that leaves the data directory with `..`. A symbolic link inside the data directory is followed, wherever it points.
 
 In Docker, the data directory is already a volume (see [Docker installation](/u/getting_started/installation/docker)). Put the page in that volume, or mount the file into it:
 
@@ -80,7 +80,7 @@ In Kubernetes, mount the page into the AppSec pod's data directory, for example 
 
 ## Example page
 
-The following page is a complete starting point. It shows a status line that follows the challenge, uses no external files, and switches to French when a hook sets the `lang` variable (see [Set the title, meta tags and variables](#set-the-title-meta-tags-and-variables)):
+The following page shows a status line that follows the challenge, uses no external files, and switches to French when a hook sets the `lang` variable (see [Set the title, meta tags and variables](#set-the-title-meta-tags-and-variables)):
 
 ```html
 <!DOCTYPE html>
@@ -204,7 +204,7 @@ The first status is sent after the page's HTML is parsed, so a listener register
 | `rejected` | CrowdSec identified the browser as automated. | Nothing. |
 | `cookies-disabled` | The browser doesn't accept cookies, so the result of the check can't be stored. It replaces `pending` from the start. | Nothing. It's final: no later status replaces it, and the page doesn't reload. |
 
-Only `ok` reloads the page. For every other final status, your page is the only thing that tells the visitor what to do.
+Only `ok` reloads the page. For the other final statuses, show the visitor what to do.
 
 The challenge needs JavaScript. Add a `<noscript>` message, as in the example page, for visitors who turned it off.
 
@@ -218,8 +218,6 @@ Every challenge response carries the challenge's `Content-Security-Policy` (see 
 - **Scripts:** inline scripts work. A script from another domain is blocked.
 
 A file from your own site, such as `/static/logo.png`, is allowed by the policy, but its request goes through CrowdSec like any other. If it's challenged, the browser gets a challenge page instead of the file. The `crowdsecurity/appsec-bot-challenge-exclude-static` config, part of the bot detection collection, exempts the usual static file extensions (`.css`, `.png`, `.svg`, `.woff2` and others). For any other path, exempt it with `ExemptFromChallenge` (see [Restrict the challenge to a specific path](customization.md#restrict-the-challenge-to-a-specific-path)).
-
-Inline styles and `data:` images avoid both problems. They're the safest choice.
 
 ## Troubleshooting
 
