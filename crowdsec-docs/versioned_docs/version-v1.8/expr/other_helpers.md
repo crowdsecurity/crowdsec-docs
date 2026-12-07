@@ -153,14 +153,17 @@ Returns true if it's a valid IP (v4 or v6).
 
 > `IsIP(Alert.GetValue())`
 
-### `GetDecisionsCount(value string) int`
+### `GetDecisionsCount(value string, [scenario string]) int`
 
 Returns the number of existing decisions in the database with the same value.
+If `scenario` is given, only the decisions created by that scenario are counted.
 This can return expired decisions if they have not been flushed yet.
 
 > `GetDecisionsCount("192.168.1.1")`
 
 > `GetDecisionsCount(Alert.GetValue())`
+
+> `GetDecisionsCount(Alert.GetValue(), Alert.GetScenario())`
 
 ### `GetDecisionsSinceCount(value string, since string, [scenario string]) int`
 
@@ -174,22 +177,28 @@ This can return expired decisions if they have not been flushed yet.
 
 > `GetDecisionsSinceCount(Alert.GetValue(), "24h", Alert.GetScenario())`
 
-### `GetActiveDecisionsCount(value string) int`
+### `GetActiveDecisionsCount(value string, [scenario string]) int`
 
 Returns the number of active decisions in the database with the same value.
+If `scenario` is given, only the decisions created by that scenario are counted.
 
 > `GetActiveDecisionsCount(Alert.GetValue())`
 
+> `GetActiveDecisionsCount(Alert.GetValue(), Alert.GetScenario())`
 
-### `GetActiveDecisionsTimeLeft(value string) time.Duration`
+
+### `GetActiveDecisionsTimeLeft(value string, [scenario string]) time.Duration`
 
 Returns the time left for the longest decision associated with the value.
+If `scenario` is given, only the decisions created by that scenario are considered.
 
 The returned value type is `time.Duration`, so you can use all the [time.Duration methods](https://pkg.go.dev/time#Duration).
 
 > `GetActiveDecisionsTimeLeft(Alert.GetValue())`
 
 > `GetActiveDecisionsTimeLeft(Alert.GetValue()).Hours() > 1`
+
+> `GetActiveDecisionsTimeLeft(Alert.GetValue(), Alert.GetScenario()).Hours() > 1`
 
 ### `KeyExists(key string, map map[string]interface{}) bool`
 
