@@ -66,6 +66,7 @@ This hook is intended to be used to disable rules at loading (eg, to temporarily
 | `RegisterAPISchemaBodyDecoder` | `func(content_type str, decoder str)`   | Enable a non-default body decoder for a Content-Type. See [available decoders](api_validation.md#body-decoders).                                                      |
 | `SetMaxBodySize`               | `func(size int)`                        | Set the maximum request body size (in bytes) buffered and inspected by the engine. Defaults to 10MB. See [Request body size handling](#request-body-size-handling)    |
 | `SetBodySizeExceededAction`    | `func(action str)`                      | Set what happens when a request body exceeds the maximum size: `drop` (default), `partial`, or `allow`. See [Request body size handling](#request-body-size-handling) |
+| `SetArgumentsLimit`            | `func(limit int)`                       | Set the maximum number of arguments the engine inspects, in the query string and in the body, for both bands. Defaults to 1000. See [Arguments limit](#arguments-limit) |
 | `SetBodyDecompression`         | `func(enabled bool)`                    | Enable or disable decompression of compressed request bodies before inspection. Enabled by default. See [Compressed request bodies](#compressed-request-bodies) |
 | `SetChallengeDifficulty`       | `func(level str)`                       | Set the default proof-of-work difficulty for every challenge served by this config. Valid levels: `"disabled"`, `"low"`, `"medium"` (default), `"high"`, `"impossible"`. See [Challenge difficulty levels](bot_detection/hooks.md#challenge-difficulty-levels). Per-request overrides are available in `pre_eval` / `post_eval` / `on_challenge`. |
 
@@ -106,6 +107,8 @@ This hook is intended to be used to disable rules only for this particular reque
 | `DropRequest`               | `func(reason str)`                   | Stop processing the request immediately and instruct the remediation component to block the request. See [`DropRequest` and `SkipProcessing`](#droprequest-and-skipprocessing)                                                                                 |
 | `SkipProcessing`            | `func(reason str)`                   | Stop processing the request immediately and let it through, without generating an event or an alert. See [`DropRequest` and `SkipProcessing`](#droprequest-and-skipprocessing)                                                                                  |
 | `DisableBodyInspection`     | `func()`                             | Skip body inspection for the current request (also bypasses the maximum body size check). See [Request body size handling](#request-body-size-handling)                                                                                                         |
+| `AllowProtocolError`        | `func(kind str)`                     | Let the current request be evaluated despite a protocol error of this kind (`ProtocolErrorMalformedURI` or `ProtocolErrorTooManyArgs`), instead of dropping it. See [Protocol errors](#protocol-errors) |
+| `ProtocolErrors`            | `[]string`                           | Kinds of the protocol errors found in the request before evaluation (`"malformed_uri"`). See [Protocol errors](#protocol-errors) |
 | `ValidateRequestWithSchema` | `func(ref str) bool`                 | Validate the current request against an OpenAPI schema previously loaded under `ref` (returns `true` on success). On failure, structured details are published to `hook_vars` (see [OpenAPI Schema Validation](api_validation.md#validation-result-variables)). |
 | `RateLimit`                 | `func(key str, limit str, source str?) bool` | Rate limit the current request under `key` (eg, `"5/m"`), per client IP or per `source` value. Over the limit, the request is blocked with a `429` and `true` is returned. In-band only. See [Rate Limiting](rate_limiting.md).                                     |
 | `hook_vars`                 | `map[string]string`                  | Per-request scratch space shared with later hooks and propagated to the resulting event. Helpers such as `ValidateRequestWithSchema` publish their results here.                                                                                                |
@@ -364,6 +367,54 @@ pre_eval:
   - filter: req.URL.Path startsWith "/upload"
     apply:
       - DisableBodyInspection()
+```
+
+### Protocol errors
+
+> Available since 1.8.3
+
+Some requests break the HTTP protocol in a way that keeps the WAF from inspecting them reliably. The Application Security Component drops them by default, as if a `pre_eval` hook had called [`DropRequest`](#droprequest-and-skipprocessing): the request is blocked with the config's default remediation, an event (and an alert, in-band) is generated, and the logs show `protocol error <kind>`.
+
+| Kind            | Constant                    | Detected when                                                                                                                                                             |
+| --------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `malformed_uri` | `ProtocolErrorMalformedURI` | The request URI can't be parsed as a request target, or it carries a scheme (`http://host/path`).                                                                        |
+| `too_many_args` | `ProtocolErrorTooManyArgs`  | The request has more arguments than the [arguments limit](#arguments-limit). The engine ignores the arguments over the limit, so no rule would see them. Checked on the query string, before any rule runs, and after the body is processed. |
+
+The check runs after the `pre_eval` hooks, so a request that a hook already dropped, skipped or challenged is not affected.
+
+#### Allowing a protocol error
+
+Call `AllowProtocolError(kind)` from a `pre_eval` hook to evaluate the request anyway. It applies to the current request and the current band only: to allow it in both bands, call it in both `inband` and `outofband` hooks.
+
+```yaml
+name: my/allow-large-forms
+inband:
+  pre_eval:
+    - filter: req.URL.Path == "/admin/bulk-edit"
+      apply:
+        - AllowProtocolError(ProtocolErrorTooManyArgs)
+```
+
+- With `malformed_uri` allowed, the request is evaluated with a best-effort URL: the path and query string are split at the first `?`.
+- With `too_many_args` allowed, the arguments over the limit are still not inspected: this is the behavior before 1.8.3. To inspect them, raise the limit instead.
+
+`ProtocolErrors` lists the kinds found before evaluation, so a hook can act on them. It only ever holds `malformed_uri`: `too_many_args` is detected during evaluation, after `pre_eval`. Allow it unconditionally or based on other criteria (path, IP, …).
+
+```yaml
+pre_eval:
+  - filter: '"malformed_uri" in ProtocolErrors && req.RemoteAddr == "10.0.0.5"'
+    apply:
+      - AllowProtocolError(ProtocolErrorMalformedURI)
+```
+
+#### Arguments limit
+
+The WAF engine inspects at most `1000` arguments in the query string of a request, and at most `1000` in its body. Repeated keys count once per value (`a=1&a=2` is 2 arguments). To change this limit, call `SetArgumentsLimit(limit)` from an `on_load` hook. It applies to both bands, and the value must be a positive integer.
+
+```yaml
+on_load:
+  - apply:
+      - SetArgumentsLimit(5000)
 ```
 
 ### `req` object
