@@ -160,7 +160,7 @@ Three helpers fill the page from hooks, so one page can serve several hosts, lan
 
 A call that breaks one of these limits is ignored, and CrowdSec logs an `unable to apply appsec … expr` error with the reason. The rest of the hook still runs.
 
-Set page values in `pre_eval`. The page is built when `SendChallenge()` runs, so a value set after that, in the same hook or a later one, doesn't reach the visitor. The bot detection collection calls `SendChallenge()` in its own `post_eval`, which runs before your overlay's, so a helper in your `post_eval` has no effect. In `on_challenge`, the helpers only work when called before `SendChallenge()` in that hook. A client that's challenged again from `on_challenge` (see [Re-challenge a returning client](customization.md#re-challenge-a-returning-client-whose-fingerprint-looks-off)) only gets values set in `on_challenge`, because `pre_eval` doesn't run for that request.
+Call the helpers in `pre_eval`. To change the page for a client you challenge again from `on_challenge` (see [Re-challenge a returning client](customization.md#re-challenge-a-returning-client-whose-fingerprint-looks-off)), call them in `on_challenge`, before `SendChallenge()`.
 
 The following overlay sets the page, a title and a description per host, and the French version of the [example page](#example-page) for visitors whose browser prefers French:
 
@@ -199,10 +199,10 @@ The first status is sent after the page's HTML is parsed, so a listener register
 |---|---|---|
 | `pending` | The check is running. It's the first status. | The challenge sends another status when it's done. |
 | `ok` | The check passed. | The page reloads after 800 ms and the visitor reaches your site. |
-| `failed` | CrowdSec refused the submission, for example because it expired. | Nothing. Ask the visitor to reload the page to get a new challenge. |
-| `fail` | The check couldn't run in the browser, or the submission didn't reach CrowdSec. | Nothing. Treat it like `failed`. |
+| `failed` | CrowdSec refused the submission, for example because it expired. | Nothing, ask the visitor to reload page. |
+| `fail` | The check couldn't run in the browser, or the submission didn't reach CrowdSec. | Nothing, similar to `failed`. |
 | `rejected` | CrowdSec identified the browser as automated. | Nothing. |
-| `cookies-disabled` | The browser doesn't accept cookies, so the result of the check can't be stored. It replaces `pending` from the start. | Nothing. It's final: no later status replaces it, and the page doesn't reload. |
+| `cookies-disabled` | The browser doesn't accept cookies, so the result of the check can't be stored. It replaces `pending` from the start. | Nothing, user needs to enable cookies. |
 
 Only `ok` reloads the page. For the other final statuses, show the visitor what to do.
 
@@ -249,6 +249,6 @@ Fix the template so it handles every value a hook can set, then reload CrowdSec.
 
 ### A title, meta tag or variable doesn't show
 
-- The hook sets it after `SendChallenge()`. See [Set the title, meta tags and variables](#set-the-title-meta-tags-and-variables).
+- The helper is called outside `pre_eval`, or after `SendChallenge()` in `on_challenge`. See [Set the title, meta tags and variables](#set-the-title-meta-tags-and-variables).
 - The value breaks a limit. Look for an `unable to apply appsec … expr` error in the CrowdSec log.
 - The value is set from an out-of-band hook. Out-of-band hooks run after the response is sent, so they can't change the page.
