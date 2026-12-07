@@ -868,6 +868,10 @@
         },
         {
           "type": "doc",
+          "id": "appsec/bot_detection/custom_page"
+        },
+        {
+          "type": "doc",
           "id": "appsec/bot_detection/configuration"
         },
         {
