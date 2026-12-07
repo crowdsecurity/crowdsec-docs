@@ -204,6 +204,7 @@ The first status is sent after the page's HTML is parsed, so a listener register
 | `rejected` | CrowdSec identified the browser as automated. | Nothing. |
 | `cookies-disabled` | The browser doesn't accept cookies, so the result of the check can't be stored. It replaces `pending` from the start. | Nothing, user needs to enable cookies. |
 
+
 Only `ok` reloads the page. For the other final statuses, show the visitor what to do.
 
 The challenge needs JavaScript. Add a `<noscript>` message, as in the example page, for visitors who turned it off.
