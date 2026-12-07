@@ -67,6 +67,7 @@ This hook is intended to be used to disable rules at loading (eg, to temporarily
 | `SetMaxBodySize`               | `func(size int)`                        | Set the maximum request body size (in bytes) buffered and inspected by the engine. Defaults to 10MB. See [Request body size handling](#request-body-size-handling)    |
 | `SetBodySizeExceededAction`    | `func(action str)`                      | Set what happens when a request body exceeds the maximum size: `drop` (default), `partial`, or `allow`. See [Request body size handling](#request-body-size-handling) |
 | `SetArgumentsLimit`            | `func(limit int)`                       | Set the maximum number of arguments the engine inspects, in the query string and in the body, for both bands. Defaults to 1000. See [Arguments limit](#arguments-limit) |
+| `SetBodyDecompression`         | `func(enabled bool)`                    | Enable or disable decompression of compressed request bodies before inspection. Enabled by default. See [Compressed request bodies](#compressed-request-bodies) |
 | `SetChallengeDifficulty`       | `func(level str)`                       | Set the default proof-of-work difficulty for every challenge served by this config. Valid levels: `"disabled"`, `"low"`, `"medium"` (default), `"high"`, `"impossible"`. See [Challenge difficulty levels](bot_detection/hooks.md#challenge-difficulty-levels). Per-request overrides are available in `pre_eval` / `post_eval` / `on_challenge`. |
 
 ##### Example
@@ -334,6 +335,24 @@ on_load:
   - apply:
       - SetMaxBodySize(20971520) # 20MB
       - SetBodySizeExceededAction("partial")
+```
+
+#### Compressed request bodies
+
+> Available since 1.8.3
+
+When a request has a `Content-Encoding` header, the Application Security Component decompresses the body before inspecting it, so rules match the decompressed content. Supported encodings are `gzip`, `x-gzip` and `deflate`. `identity` is ignored.
+
+- Several encodings can be stacked, either in one header (`Content-Encoding: gzip, deflate`) or in several headers. They are undone in reverse order, up to 3 layers. A body with more layers is inspected as received.
+- The maximum body size applies to the decompressed data too, layer by layer, and the [`SetBodySizeExceededAction`](#request-body-size-handling) action applies when it's exceeded. A small compressed body that expands past the limit is dropped by default, truncated with `partial`, or not inspected with `allow`.
+- If the body can't be decompressed (unsupported encoding, invalid data, data after the end of the compressed stream, a gzip header with name, comment or extra fields), CrowdSec logs a warning and inspects the body as received.
+
+Decompression is enabled by default. To disable it, and inspect bodies as received, call `SetBodyDecompression(false)` from an `on_load` hook:
+
+```yaml
+on_load:
+  - apply:
+      - SetBodyDecompression(false)
 ```
 
 #### `DisableBodyInspection`

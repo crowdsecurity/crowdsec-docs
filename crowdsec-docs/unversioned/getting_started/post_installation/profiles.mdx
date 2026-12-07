@@ -85,7 +85,7 @@ on_success: break
 duration_expr: Sprintf('%dh', (GetDecisionsCount(Alert.GetValue()) + 1) * 4)
 ```
 
-Enable this by removing the comment (`#`) from the [`duration_expr`](/docs/local_api/profiles/format#duration_expr) line. The default formula uses [`GetDecisionsCount`](/docs/expr/other_helpers#getdecisionscountvalue-string-int) to determine how many times the value was detected. We add 1 so the first ban is always 4 hours.
+Enable this by removing the comment (`#`) from the [`duration_expr`](/docs/local_api/profiles/format#duration_expr) line. The default formula uses [`GetDecisionsCount`](/docs/expr/other_helpers#getdecisionscountvalue-string-scenario-string-int) to determine how many times the value was detected. We add 1 so the first ban is always 4 hours.
 
 The resulting duration is calculated by multiplying this count by 4, then the [`Sprintf`](/docs/expr/strings_helpers/#sprintfformat-string-a-interface-string) function formats the result into a string with the `h` suffix. The `h` suffix is used to denote hours within [Go's time package](https://pkg.go.dev/time#ParseDuration).
 

@@ -295,6 +295,10 @@ prometheus:
   level: "(full|aggregated)"
   listen_addr: "<listen_address>"
   listen_port: "<listen_port>"
+pprof:
+  enabled: "(true|false)"
+  listen_addr: "<listen_address>"
+  listen_port: "<listen_port>"
 ```
 
 ### `common`
@@ -1271,11 +1275,15 @@ Crowdsec supports all `ClientAuthType` value from the go TLS library for the sak
 
 ###### ca_cert_path
 
-Path to the CA certificates used to sign the client private keys.
+Path to the CA certificates used to verify client certificates.
 
-Only required if using TLS auth and if the system does not trust the CA.
+Required when using TLS authentication: only client certificates signed by a CA in this file are accepted. If it is not set, every client certificate is rejected.
 
-If not set and if the system does not trust the CA, all TLS authenticated requests will fail.
+:::info
+
+Before 1.8.3, client certificates signed by a CA trusted by the system were also accepted. They are not anymore: add every CA that signs client certificates to this file.
+
+:::
 
 ###### agents_allowed_ou
 
@@ -1375,4 +1383,38 @@ Prometheus listen url.
 > int
 
 Prometheus listen port.
+
+### `pprof`
+
+> Available since 1.8.3
+
+This section configures the listener for the Go [pprof](/observability/pprof.md) profiling endpoints (`/debug/pprof/`). It is used by the whole `crowdsec` process (Log Processor and Local API).
+
+```yaml
+pprof:
+  enabled: "(true|false)"
+  listen_addr: "<listen_address>"
+  listen_port: "<listen_port>"
+```
+
+The pprof endpoints have no authentication. Keep `listen_addr` on a loopback address, or restrict access to the port.
+
+`cscli support dump` collects profiles from this listener. `crowdsec -t` does not start it.
+
+Before 1.8.3, the pprof endpoints were served on the [`prometheus`](#prometheus) listener and could not be disabled.
+
+#### `enabled`
+> bool
+
+Enables the pprof listener. Defaults to `true`.
+
+#### `listen_addr`
+> string
+
+Address the pprof listener binds to. Defaults to `127.0.0.1`.
+
+#### `listen_port`
+> int
+
+Port the pprof listener binds to. Defaults to `6092`.
 

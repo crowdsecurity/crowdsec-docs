@@ -199,15 +199,18 @@ Each file is one or more newline-delimited JSON objects with these fields:
 | `paths`      | `[]string`  | no       | Regexes; the request path must match at least one if present.                                            |
 | `ips`        | `[]string`  | no\*     | Exact source IPs (IPv4 or IPv6).                                                                         |
 | `ranges`     | `[]string`  | no\*     | Source CIDR ranges.                                                                                      |
+| `asns`       | `[]int`     | no\*     | Autonomous System numbers the source IP must belong to (e.g. `15169`, without the `AS` prefix). Available since 1.8.3. |
 | `rdns`       | `[]string`  | no\*     | Regexes matched against the **forward-confirmed** reverse-DNS name of the source IP. Anchor them (e.g. `\\.googlebot\\.com$`) to avoid false positives. |
 
-\* At least one of `ips`, `ranges`, or `rdns` is required — a definition that only matches on `user_agent` is rejected at load time, since a User-Agent alone is trivial to spoof.
+\* At least one of `ips`, `ranges`, `asns`, or `rdns` is required — a definition that only matches on `user_agent` is rejected at load time, since a User-Agent alone is trivial to spoof.
 
 A request is recognised as a known bot when:
 
 ```
-(user_agent matches  AND  at least one path matches)  AND  (exact IP  OR  CIDR range  OR  FCrDNS)
+(user_agent matches  AND  at least one path matches)  AND  (exact IP  OR  CIDR range  OR  ASN  OR  FCrDNS)
 ```
+
+`asns` relies on the `GeoLite2-ASN.mmdb` database in the data directory, installed by the [`crowdsecurity/geoip-enrich`](https://app.crowdsec.net/hub/author/crowdsecurity/configurations/geoip-enrich) enricher. Without it, `asns` never matches. An AS usually covers much more than one crawler: prefer `ranges` or `rdns` when the vendor publishes them, and keep `asns` for networks dedicated to the bot.
 
 The helper is **fail-closed**: an unparseable address, a DNS failure, or an unknown file means "not a known bot", never an error, so the request falls through to the normal challenge.
 
@@ -217,6 +220,7 @@ Example file:
 {"name":"googlebot","user_agent":"googlebot","rdns":["(^|\\.)googlebot\\.com$","\\.google\\.com$"]}
 {"name":"uptimerobot","user_agent":"uptimerobot","paths":["^/health(/|$)","^/status$"],"ranges":["69.162.124.224/28"],"ips":["216.144.250.150"]}
 {"name":"internal-scanner","ips":["10.1.2.3","2001:db8::42"]}
+{"name":"mycorp-crawler","user_agent":"mycorp-crawler","asns":[64512]}
 ```
 
 The reverse-DNS confirmation used by `rdns` goes through the engine's DNS cache; see [`dns_cache`](/configuration/crowdsec_configuration.md#dns_cache) if you need to tune its TTL or size.

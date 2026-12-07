@@ -9,7 +9,7 @@ id: network_management
 
  - `tcp/8080` exposes a [REST API](https://crowdsecurity.github.io/api_doc/lapi/) for bouncers, `cscli` and communication between crowdsec agent and local api
  - `tcp/6060` (endpoint `/metrics`) exposes [prometheus metrics](/observability/prometheus.md)
- - `tcp/6060` (endpoint `/debug`) exposes pprof debugging metrics
+ - `tcp/6092` (endpoint `/debug/pprof/`) exposes [pprof](/observability/pprof.md) debugging endpoints (since 1.8.3, on `tcp/6060` before)
 
 ## Outgoing connections
 

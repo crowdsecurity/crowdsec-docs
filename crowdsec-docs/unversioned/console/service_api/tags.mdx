@@ -1,0 +1,502 @@
+---
+id: tags
+title: "Service API: tags"
+sidebar_label: Tags
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+:::info
+ - We're assuming your API key is set in the environment variable `$KEY` with the necessary permissions.
+ - The `tags` endpoints require a key with **tags** scope; `GET` needs read access, `POST`/`PATCH`/`DELETE` need write access, otherwise the API returns `403 Forbidden`.
+:::
+
+A **tag** is a label owned by your Organization that groups Security Engines and integrations, the same
+[tags](/u/console/security_engines/name_and_tags) you see in the Console. Once linked, a tag can be used to
+filter [engines](/u/console/service_api/engines), or as a target when you subscribe a
+[blocklist](/u/console/service_api/blocklists) or create a [decision](/u/console/service_api/decisions).
+
+Tag names are stored in lowercase and are unique within your Organization. In the paths below, `${TAG_ID}` is the
+tag name (for example `production`).
+
+### Create Tag
+
+> Create a tag for your Organization
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+curl -i -H "x-api-key: ${KEY}" -X POST -H "Content-Type: application/json" \
+https://admin.api.crowdsec.net/v1/tags \
+-d '{ "name": "production", "description": "Production servers" }'
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+
+from crowdsec_service_api import (
+    Tags,
+    Server,
+    ApiKeyAuth,
+)
+from crowdsec_service_api.models import TagCreateRequest
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = Tags(base_url=Server.production_server.value, auth=auth)
+request = TagCreateRequest(name="production", description="Production servers")
+try:
+    response = client.create_tag(request=request)
+    print(response.model_dump_json())
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/Tags/operation/createTag)
+
+If a tag with the same name already exists, the API returns `409 Conflict`.
+
+<details>
+  <summary>answer on success (<code>201 Created</code>)</summary>
+
+```json
+{
+  "id": "string",
+  "name": "string",
+  "description": "string",
+  "created_at": "2019-08-24T14:15:22Z",
+  "organization_id": "string"
+}
+```
+
+</details>
+
+
+### Get Tags
+
+> List the tags of your Organization
+
+Optional query parameters:
+
+ - `name_starts_with`: only return tags whose name starts with this value (e.g. `prod`)
+ - `page`: page number, default `1`
+ - `size`: page size, default `50`
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+curl -i -H "x-api-key: ${KEY}" -X GET -H "Content-Type: application/json" \
+"https://admin.api.crowdsec.net/v1/tags?page=1&size=50"
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+
+from crowdsec_service_api import (
+    Tags,
+    Server,
+    ApiKeyAuth,
+)
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = Tags(base_url=Server.production_server.value, auth=auth)
+try:
+    response = client.get_tags(
+        name_starts_with=None,
+        page=1,
+        size=50,
+    )
+    print(response.model_dump_json())
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/Tags/operation/getTags)
+
+<details>
+  <summary>answer on success</summary>
+
+```json
+{
+  "items": [
+    {
+      "id": "string",
+      "name": "string",
+      "description": "string",
+      "created_at": "2019-08-24T14:15:22Z",
+      "organization_id": "string"
+    }
+  ],
+  "total": 0,
+  "page": 1,
+  "size": 1,
+  "pages": 0,
+  "links": {
+    "first": "/api/v1/users?limit=1&offset1",
+    "last": "/api/v1/users?limit=1&offset1",
+    "self": "/api/v1/users?limit=1&offset1",
+    "next": "/api/v1/users?limit=1&offset1",
+    "prev": "/api/v1/users?limit=1&offset1"
+  }
+}
+```
+
+</details>
+
+
+### Get Tag
+
+> Retrieve a single tag by its name
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+curl -i -H "x-api-key: ${KEY}" -X GET -H "Content-Type: application/json" \
+https://admin.api.crowdsec.net/v1/tags/${TAG_ID}
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+TAG_ID = os.getenv('TAG_ID')
+
+from crowdsec_service_api import (
+    Tags,
+    Server,
+    ApiKeyAuth,
+)
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = Tags(base_url=Server.production_server.value, auth=auth)
+try:
+    response = client.get_tag(tag_id=TAG_ID)
+    print(response.model_dump_json())
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/Tags/operation/getTag)
+
+If the tag does not exist, the API returns `404 Not Found`.
+
+<details>
+  <summary>answer on success</summary>
+
+```json
+{
+  "id": "string",
+  "name": "string",
+  "description": "string",
+  "created_at": "2019-08-24T14:15:22Z",
+  "organization_id": "string"
+}
+```
+
+</details>
+
+
+### Update Tag
+
+> Update the description of a tag. The name of a tag cannot be changed.
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+curl -i -H "x-api-key: ${KEY}" -X PATCH -H "Content-Type: application/json" \
+https://admin.api.crowdsec.net/v1/tags/${TAG_ID} \
+-d '{ "description": "Production servers, EU region" }'
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+TAG_ID = os.getenv('TAG_ID')
+
+from crowdsec_service_api import (
+    Tags,
+    Server,
+    ApiKeyAuth,
+)
+from crowdsec_service_api.models import TagPatchRequest
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = Tags(base_url=Server.production_server.value, auth=auth)
+request = TagPatchRequest(description="Production servers, EU region")
+try:
+    response = client.update_tag(tag_id=TAG_ID, request=request)
+    print(response.model_dump_json())
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/Tags/operation/updateTag)
+
+<details>
+  <summary>answer on success</summary>
+
+```json
+{
+  "id": "string",
+  "name": "string",
+  "description": "string",
+  "created_at": "2019-08-24T14:15:22Z",
+  "organization_id": "string"
+}
+```
+
+</details>
+
+
+### Link Entities To Tag
+
+> Link one or more Security Engines or integrations to a tag
+
+`entities` takes the ids returned by [Get Engines](/u/console/service_api/engines#get-engines) or by the
+[integrations](/u/console/service_api/integrations) endpoints. The tag must already exist.
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+curl -i -H "x-api-key: ${KEY}" -X POST -H "Content-Type: application/json" \
+https://admin.api.crowdsec.net/v1/tags/${TAG_ID}/entities \
+-d '{ "entities": ["'"${ENGINE_ID}"'", "'"${INTEGRATION_ID}"'"] }'
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+TAG_ID = os.getenv('TAG_ID')
+ENGINE_ID = os.getenv('ENGINE_ID')
+INTEGRATION_ID = os.getenv('INTEGRATION_ID')
+
+from crowdsec_service_api import (
+    Tags,
+    Server,
+    ApiKeyAuth,
+)
+from crowdsec_service_api.models import TagLinkEntityRequest
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = Tags(base_url=Server.production_server.value, auth=auth)
+request = TagLinkEntityRequest(entities=[ENGINE_ID, INTEGRATION_ID])
+try:
+    response = client.link_tag(tag_id=TAG_ID, request=request)
+    print(response.model_dump_json())
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/Tags/operation/linkTag)
+
+Each id is checked on its own: `modified_count` counts the entities that were linked, and `errors` lists the ids
+that could not be linked (unknown id, or an entity that is neither an engine nor an integration).
+
+<details>
+  <summary>answer on success (<code>201 Created</code>)</summary>
+
+```json
+{
+  "modified_count": 1,
+  "errors": {
+    "string": "Entity not found or not of supported type"
+  }
+}
+```
+
+</details>
+
+
+### Unlink Entity From Tag
+
+> Remove a tag from a Security Engine or an integration. The tag itself is not deleted.
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+curl -i -H "x-api-key: ${KEY}" -X DELETE -H "Content-Type: application/json" \
+https://admin.api.crowdsec.net/v1/tags/${TAG_ID}/entities/${ENGINE_ID}
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+TAG_ID = os.getenv('TAG_ID')
+ENGINE_ID = os.getenv('ENGINE_ID')
+
+from crowdsec_service_api import (
+    Tags,
+    Server,
+    ApiKeyAuth,
+)
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = Tags(base_url=Server.production_server.value, auth=auth)
+try:
+    client.unlink_tag(tag_id=TAG_ID, entity_id=ENGINE_ID)
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/Tags/operation/unlinkTag)
+
+:::info
+On success the API returns `204 No Content` with an empty body.
+:::
+
+
+### Delete Tag
+
+> Delete a tag of your Organization. The tag is first removed from every engine and integration it is linked to.
+
+<Tabs
+  defaultValue="curl"
+  groupId="service-api-selection"
+  values={[
+    { label: 'cURL', value: 'curl' ,},
+    { label: 'Python', value: 'python', },
+  ]
+}>
+<TabItem value="curl">
+
+```bash
+curl -i -H "x-api-key: ${KEY}" -X DELETE -H "Content-Type: application/json" \
+https://admin.api.crowdsec.net/v1/tags/${TAG_ID}
+```
+
+</TabItem>
+<TabItem value="python">
+
+```python
+import os
+
+KEY = os.getenv('KEY')
+TAG_ID = os.getenv('TAG_ID')
+
+from crowdsec_service_api import (
+    Tags,
+    Server,
+    ApiKeyAuth,
+)
+from httpx import HTTPStatusError
+
+auth = ApiKeyAuth(api_key=KEY)
+
+client = Tags(base_url=Server.production_server.value, auth=auth)
+try:
+    client.delete_tag(tag_id=TAG_ID)
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+</TabItem>
+</Tabs>
+
+ - [Redoc method link](https://admin.api.crowdsec.net/v1/docs#tag/Tags/operation/deleteTag)
+
+:::info
+On success the API returns `204 No Content` with an empty body.
+:::
