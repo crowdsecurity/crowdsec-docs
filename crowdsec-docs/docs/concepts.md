@@ -108,3 +108,7 @@ This is a typical flow for a log-based scenario (for example, SSH brute-force):
 3. **Detect**: a [scenario](/log_processor/scenarios/introduction.mdx) correlates events over time (for example, many failed logins from the same IP) and triggers an **alert**.
 4. **Store + decide**: the Log Processor sends the alert to the `LAPI`. The `LAPI` applies your [profiles](/local_api/profiles/intro.md) to create a **decision** (for example, `ban` for a given duration).
 5. **Enforce**: a [Remediation Component (bouncer)](/u/bouncers/intro) pulls decisions from the `LAPI` and enforces them where it matters (firewall, reverse proxy, web server, ...).
+
+## Further reading
+
+For a practical overview of SSH exposure, service enumeration, brute-force testing, and hardening measures, see HackITA's [SSH port 22 security guide](https://en.hackita.it/articoli/ssh/). This is an independent community resource and is not affiliated with or maintained by CrowdSec.
