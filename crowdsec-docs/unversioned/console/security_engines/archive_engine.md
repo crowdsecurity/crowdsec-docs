@@ -11,13 +11,13 @@ When archived, the Security Engine will:
 
 -   Stop reporting new alerts.
 -   Be un-enrolled from the CrowdSec Console.
--   Remain available for historical consultation. All previously generated alerts from this engine remain accessible from the Alerts page.
+-   Remain available for historical consultation. All previously generated alerts from this engine remain accessible from the [Alerts page](https://app.crowdsec.net/alerts-v2).
 
 ## How to Archive a Security Engine
 
 ### Manually archiving a Security Engine
 
-1. Go to the Security Engines page
+1. Go to the [Security Engines](https://app.crowdsec.net/security-engines) page
 
 2.Click on the three-dot menu (⋮) next to the Security Engine you wish to archive.
 
@@ -33,7 +33,7 @@ When archived, the Security Engine will:
 
 The CrowdSec Console also offers an auto-archiving feature based on inactivity. You can configure this policy from the Security Engines section in the console settings, where you can specify a duration of inactivity after which the engine is automatically archived.
 
-This feature helps maintain an organized workspace by automatically managing Security Engines that have ceased generating alerts, ensuring your active view remains relevant and uncluttered. All auto-archived engines retain their historical alerts, accessible through the Alerts page.
+This feature helps maintain an organized workspace by automatically managing Security Engines that have ceased generating alerts, ensuring your active view remains relevant and uncluttered. All auto-archived engines retain their historical alerts, accessible through the [Alerts page](https://app.crowdsec.net/alerts-v2).
 
 ![settings auto archiving](/img/console/security_engines/settings-se-section.png)
 
