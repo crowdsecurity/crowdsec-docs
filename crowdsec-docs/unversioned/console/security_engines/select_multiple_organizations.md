@@ -11,7 +11,7 @@ The Multi-organization selection feature allows monitoring engines across multip
 
 To use the multi organization selection, these steps should be followed:
 
-1. Navigate to the **Security Engines** page.
+1. Navigate to the [**Security Engines**](https://app.crowdsec.net/security-engines) page.
 2. Click on the following button to select multiple organizations:
 
 ![Select multiple organizations](/img/console/security_engines/select-multiple-organizations-button.png)
