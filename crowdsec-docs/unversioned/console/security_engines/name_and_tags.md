@@ -12,7 +12,7 @@ Effective management of Security Engines allows for modifying information, such 
 
 To update a Security Engine's name or tags, the following steps should be followed:
 
-1. Navigate to the **Security Engines** page.
+1. Navigate to the [**Security Engines**](https://app.crowdsec.net/security-engines) page.
 1. Click on the **"Edit name or tags"** item to access the Engine's menu.
 
 ![Edit Engine](/img/console/security_engines/edit-engine.png)

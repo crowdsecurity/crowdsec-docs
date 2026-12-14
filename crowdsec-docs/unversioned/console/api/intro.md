@@ -12,7 +12,7 @@ The CrowdSec Service API uses API keys to authenticate requests. You can create 
 
 1. **Logging in** to the [CrowdSec Console](https://app.crowdsec.net/).
 2. Go to the **Settings** page.
-3. Click on the **Service API Keys** section.
+3. Click on the [**Service API Keys**](https://app.crowdsec.net/settings/service-api-keys) section.
 4. Click on the **Create API Key** button.
 5. Give your API key a name, description, set expiration if needed and select the permissions you want to grant.
 6. Click on the **Create key** button.

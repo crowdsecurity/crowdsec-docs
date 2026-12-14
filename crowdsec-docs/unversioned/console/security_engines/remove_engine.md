@@ -9,7 +9,7 @@ It is possible to remove an Engine quickly from an organization. This action un-
 
 To remove a Security Engine to another organization, the following steps should be followed:
 
-1. Navigate to the **Security Engines** page.
+1. Navigate to the [**Security Engines**](https://app.crowdsec.net/security-engines) page.
 2. Click the **Remove Security Engine** item to open the corresponding modal.
 
 ![Transfer Engine](/img/console/security_engines/remove-engine.png)

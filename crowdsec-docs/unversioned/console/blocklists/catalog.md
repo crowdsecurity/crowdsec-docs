@@ -1,7 +1,7 @@
 #  Blocklists catalog
 
 To provide blocklists tailored to each need, CrowdSec has a wide catalog of blocklists, encompassing a variety of threat types and sources. This diversity allows to select and implement blocklists that best match their specific security requirements.
-The search page in the CrowdSec Console provides a centralized interface to explore, subscribe, and manage blocklists tailored to enhance your organization’s security posture. This page allows to browse all available blocklists, find the ones most relevant to your needs, and activate them to protect your infrastructure.
+The [search page](https://app.crowdsec.net/blocklists) in the CrowdSec Console provides a centralized interface to explore, subscribe, and manage blocklists tailored to enhance your organization’s security posture. This page allows to browse all available blocklists, find the ones most relevant to your needs, and activate them to protect your infrastructure.
 
 
 ![](/img/console/blocklists/catalog.png)
@@ -32,4 +32,4 @@ You can also toggle between Expanded Mode and Condensed Mode.
 
 
 **Accessing Active Subscriptions**  
-To view and manage your active blocklist subscriptions, navigate to the Subscriptions menu in the Blocklists tab. This section provides an overview of all currently subscribed blocklists, allowing you to track and update your subscriptions as needed.
+To view and manage your active blocklist subscriptions, navigate to the [Subscriptions](https://app.crowdsec.net/blocklists/subscriptions) menu in the Blocklists tab. This section provides an overview of all currently subscribed blocklists, allowing you to track and update your subscriptions as needed.

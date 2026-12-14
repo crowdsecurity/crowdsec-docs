@@ -6,7 +6,7 @@ The Firewall integration feature allows users to consume blocklists without inst
 
 ## Create an integration
 
-You will find the integration page under the blocklist menu. When it's your first time, you will encounter this page showing you all the possible integrations available.
+You will find the [integration page](https://app.crowdsec.net/blocklists/integrations) under the blocklist menu. When it's your first time, you will encounter this page showing you all the possible integrations available.
 
 ![](/img/console/blocklists/integrations/catalog.png)
 

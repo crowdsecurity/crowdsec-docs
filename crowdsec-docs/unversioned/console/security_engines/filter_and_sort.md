@@ -11,7 +11,7 @@ This document offers guidance on utilizing the system's filtering feature for Se
 
 To filter Security Engines by name:
 
-1. Navigate to the **Security Engines** page.
+1. Navigate to the [**Security Engines**](https://app.crowdsec.net/security-engines) page.
 2. Locate the **Search** bar at the top of the list.
 
 ![Search_bar](/img/console/security_engines/sec-engine-search-bar.png)
@@ -28,7 +28,7 @@ To filter Security Engines by name:
 
 To filter Security Engines by ID:
 
-1. Navigate to the **Security Engines** page.
+1. Navigate to the [**Security Engines**](https://app.crowdsec.net/security-engines) page.
 2. Locate the **Search** bar at the top of the list.
 
 ![Search_bar](/img/console/security_engines/sec-engine-search-bar.png)
@@ -45,7 +45,7 @@ To filter Security Engines by ID:
 
 To filter Security Engines by tags:
 
-1. Navigate to the **Security Engines** page.
+1. Navigate to the [**Security Engines**](https://app.crowdsec.net/security-engines) page.
 2. Locate the **Search** bar at the top of the list.
 
 ![Search_bar](/img/console/security_engines/sec-engine-search-bar.png)
@@ -62,7 +62,7 @@ To filter Security Engines by tags:
 
 To filter Security Engines by activity:
 
-1. Navigate to the **Security Engines** page.
+1. Navigate to the [**Security Engines**](https://app.crowdsec.net/security-engines) page.
 2. Click either on **All**, **Active** or **Inactive**.
    - **Active**: Security Engines are considered active when they have received signals in the last 24 hours.
    - **Inactive**: Security Engines are inactive when they have not received signals in the previous 24 hours.
