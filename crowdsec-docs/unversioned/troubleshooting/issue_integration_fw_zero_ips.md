@@ -31,7 +31,7 @@ This is the most common cause. When a Firewall integration is created in the Con
 
 #### 🛠️ Solution: subscribe to one or more blocklists
 
-1. Browse the [blocklists catalogue ↗️](https://app.crowdsec.net/blocklists/search) via the left side menu or by clicking **Add Blocklist** on your integration tile.
+1. Browse the [blocklists catalogue ↗️](https://app.crowdsec.net/blocklists) via the left side menu or by clicking **Add Blocklist** on your integration tile.
 2. Follow the [blocklists subscription documentation](/u/console/blocklists/subscription)
 
 ## Related Issues

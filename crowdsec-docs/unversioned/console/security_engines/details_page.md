@@ -58,11 +58,11 @@ See the [blocklist documentation](/console/blocklists/overview.md) to install yo
 
 ### Scenarios
 
-To view all installed scenarios on the Security Engine, navigate to the **Scenarios** section. Here, each scenario will display the triggered alerts, easily accessible on the [HUB](https://hub.crowdsec.net) with just one click.
+To view all installed scenarios on the Security Engine, navigate to the **Scenarios** section. Here, each scenario will display the triggered alerts, easily accessible on the [HUB](https://app.crowdsec.net/hub) with just one click.
 
 ![Security Engine details page](/img/console/security_engines/details-page-scenarios.png)
 
-For additional scenarios, visit the [CrowdSec HUB](https://hub.crowdsec.net).
+For additional scenarios, visit the [CrowdSec HUB](https://app.crowdsec.net/hub).
 
 :::info
 By clicking on a scenario, you can access essential information about the scenario and be redirected to the corresponding page in the CrowdSec HUB. This provides direct access to the necessary details.
