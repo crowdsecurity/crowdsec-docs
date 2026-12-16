@@ -715,6 +715,7 @@ const sidebarsConfig: SidebarConfig = {
 				{ type: "doc", id: "appsec/quickstart/nginxopenresty" },
 				{ type: "doc", id: "appsec/quickstart/haproxy_spoa" },
 				{ type: "doc", id: "appsec/quickstart/npmplus" },
+				{ type: "doc", id: "appsec/quickstart/npmpro" },
 				{ type: "doc", id: "appsec/quickstart/traefik" },
 				{ type: "doc", id: "appsec/quickstart/wordpress" },
 			],
