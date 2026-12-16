@@ -111,7 +111,7 @@ function SecondaryNavbar(): ReactNode {
 						const href = item.type === "category" && (item as { linkUnlisted?: boolean }).linkUnlisted ? undefined : item.href;
 
 						return (
-							<React.Fragment key={`${item.label}-${idx}`}>
+							<React.Fragment key={`${item.label}-${item.href ?? ""}`}>
 								<ChevronRight size={13} className={styles.breadcrumbSeparator} aria-hidden />
 								{!isLast && href ? (
 									<Link to={href} className={styles.breadcrumbItem}>
