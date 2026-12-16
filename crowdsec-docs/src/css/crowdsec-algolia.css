@@ -13,12 +13,26 @@
 	--docsearch-searchbox-background: var(--cs-bg);
 	--docsearch-searchbox-focus-background: var(--cs-bg-soft);
 	--docsearch-hit-color: var(--cs-ink);
-	--docsearch-hit-active-color: var(--cs-bg);
 	--docsearch-hit-background: var(--cs-surface-2);
 	--docsearch-footer-background: var(--cs-bg-soft);
-	--docsearch-key-gradient: linear-gradient(180deg, var(--cs-surface) 0%, var(--cs-bg) 100%);
-	--docsearch-key-shadow: 0 1px 0 var(--cs-border-hi), 0 1px 3px rgba(0, 0, 0, 0.35);
-	--docsearch-searchbox-shadow: inset 0 0 0 1px var(--cs-orange);
+	/* DocSearch v5: these default to Algolia blue or its own palette */
+	--docsearch-primary-dark-color: var(--cs-orange);
+	--docsearch-soft-primary-color: var(--cs-orange-soft);
+	--docsearch-highlight-color: var(--cs-orange);
+	--docsearch-focus-color: var(--cs-orange);
+	--docsearch-logo-color: var(--cs-ink-mute);
+	--docsearch-secondary-text-color: var(--cs-ink-dim);
+	--docsearch-icon-color: var(--cs-ink-mute);
+	--docsearch-subtle-color: var(--cs-border);
+	--docsearch-background-color: var(--cs-bg-soft);
+	--docsearch-hit-focus-background: var(--cs-orange-soft);
+	--docsearch-hit-highlight-color: var(--cs-orange-soft);
+	--docsearch-key-background: var(--cs-surface-2);
+	--docsearch-key-color: var(--cs-ink-dim);
+	--docsearch-chip-background: var(--cs-orange-soft);
+	--docsearch-chip-text-color: var(--cs-ink);
+	--docsearch-search-button-background: var(--cs-surface);
+	--docsearch-search-button-text-color: var(--cs-ink-mute);
 	--docsearch-modal-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
 }
 
@@ -31,12 +45,26 @@
 	--docsearch-searchbox-background: var(--cs-surface-2);
 	--docsearch-searchbox-focus-background: var(--cs-bg-soft);
 	--docsearch-hit-color: var(--cs-ink);
-	--docsearch-hit-active-color: #ffffff;
 	--docsearch-hit-background: var(--cs-bg-soft);
 	--docsearch-footer-background: var(--cs-surface-2);
-	--docsearch-key-gradient: linear-gradient(180deg, var(--cs-bg-soft) 0%, var(--cs-surface-2) 100%);
-	--docsearch-key-shadow: 0 1px 0 var(--cs-border-hi), 0 1px 3px rgba(0, 0, 0, 0.15);
-	--docsearch-searchbox-shadow: inset 0 0 0 1px var(--cs-orange);
+	/* DocSearch v5: these default to Algolia blue or its own palette */
+	--docsearch-primary-dark-color: var(--cs-orange);
+	--docsearch-soft-primary-color: var(--cs-orange-soft);
+	--docsearch-highlight-color: var(--cs-orange);
+	--docsearch-focus-color: var(--cs-orange);
+	--docsearch-logo-color: var(--cs-ink-mute);
+	--docsearch-secondary-text-color: var(--cs-ink-dim);
+	--docsearch-icon-color: var(--cs-ink-mute);
+	--docsearch-subtle-color: var(--cs-border);
+	--docsearch-background-color: var(--cs-bg-soft);
+	--docsearch-hit-focus-background: var(--cs-orange-soft);
+	--docsearch-hit-highlight-color: var(--cs-orange-soft);
+	--docsearch-key-background: var(--cs-surface-2);
+	--docsearch-key-color: var(--cs-ink-dim);
+	--docsearch-chip-background: var(--cs-orange-soft);
+	--docsearch-chip-text-color: var(--cs-ink);
+	--docsearch-search-button-background: var(--cs-surface);
+	--docsearch-search-button-text-color: var(--cs-ink-mute);
 	--docsearch-modal-shadow: 0 8px 40px rgba(0, 0, 0, 0.15);
 }
 
