@@ -12,6 +12,8 @@ They can be defined:
 - in [Acquisition files](/configuration/crowdsec_configuration.md#acquisition_path). Each file can contain multiple DataSource definitions. This configuration can be generated automatically, please refer to the [Service Discovery documentation](/log_processor/service-discovery-setup/intro.md)
 - for cold log analysis, you can also specify acquisitions via the command line.
 
+To add a log source step by step, from finding the log files to testing that the Security Engine parses them, see [Add a log source](/u/getting_started/post_installation/acquisition_new).
+
 
 ## Datasources modules
 

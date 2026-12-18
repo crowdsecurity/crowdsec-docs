@@ -13,54 +13,16 @@ During installation, CrowdSec [detects the services running on the machine](/doc
 - A service that writes its logs outside their default location.
 - A syslog server that collects the logs of other machines.
 
-You find the log files, check that CrowdSec can parse them, install the matching collection, and declare the files in an acquisition file. This page covers log files. For other sources, such as journald, Docker containers, or cloud services, see [Acquisition datasources](/docs/log_processor/data_sources/intro).
+You check that CrowdSec can parse the log files, install the matching collection, and declare the files in an acquisition file. This page covers log files. For other sources, such as journald, Docker containers, or cloud services, see [Acquisition datasources](/docs/log_processor/data_sources/intro).
 
-The examples on this page use two setups:
+The examples on this page assume the following log files:
 
-- A syslog server that writes the logs of each remote machine to `/var/log/remote/HOST/syslog.log`. To set one up, see [Log centralization](/u/user_guides/log_centralization).
-- An nginx site that writes its logs to `/srv/shop/logs/` instead of `/var/log/nginx/`.
+- A syslog server writes the logs of each remote machine to `/var/log/remote/HOST/syslog.log`. To set one up, see [Log centralization](/u/user_guides/log_centralization).
+- An nginx site writes its logs to `/srv/shop/logs/` instead of `/var/log/nginx/`.
 
-## 1. Find the log files
+If you don't know where your service writes its logs, check its configuration, for example the `access_log` and `error_log` directives for nginx.
 
-Check the service's configuration for its log paths. For example, nginx sets them with the `access_log` and `error_log` directives:
-
-```bash
-sudo grep -r _log /etc/nginx/
-```
-
-```
-/etc/nginx/nginx.conf:error_log /var/log/nginx/error.log;
-/etc/nginx/nginx.conf:	access_log /var/log/nginx/access.log;
-/etc/nginx/sites-available/shop:    access_log /srv/shop/logs/access.log;
-/etc/nginx/sites-available/shop:    error_log /srv/shop/logs/error.log;
-```
-
-On a syslog server, check the daemon's configuration, for example in `/etc/rsyslog.d/`, for the files where it writes remote logs, such as `/var/log/remote/web01/syslog.log`.
-
-Compare these files with the ones CrowdSec already reads:
-
-```bash
-sudo cscli metrics show acquisition
-```
-
-```
-+-----------------------------------------------+------------+--------------+----------------+------------------------+-------------------+
-| Source                                        | Lines read | Lines parsed | Lines unparsed | Lines poured to bucket | Lines whitelisted |
-+-----------------------------------------------+------------+--------------+----------------+------------------------+-------------------+
-| file:/var/log/auth.log                        | 921        | 182          | 739            | 619                    | -                 |
-| file:/var/log/nginx/access.log                | 919        | 919          | -              | 689                    | 319               |
-| file:/var/log/nginx/error.log                 | 333        | 283          | 50             | 71                     | 202               |
-| file:/var/log/syslog                          | 3.84k      | -            | 3.84k          | -                      | -                 |
-+-----------------------------------------------+------------+--------------+----------------+------------------------+-------------------+
-```
-
-The files missing from this table are the ones to add. In this example, CrowdSec reads `/var/log/nginx/`, but not `/srv/shop/logs/`. The table only lists files that received new lines since CrowdSec started. If a file you expect is missing, check whether CrowdSec opened it with `sudo grep "to datasources" /var/log/crowdsec.log`.
-
-:::warning
-On a syslog server, check whether the daemon also writes remote logs to a file that CrowdSec already reads, such as `/var/log/syslog` or `/var/log/messages`. If CrowdSec reads the same lines from two files, it counts each event twice and triggers scenarios too early. Make sure each line is read from one file only.
-:::
-
-## 2. Identify the log type and the collection
+## 1. Identify the log type and the collection
 
 To parse a file, CrowdSec needs two things:
 
@@ -88,7 +50,7 @@ The format of the lines gives the type:
   127.0.0.1 - - [18/Dec/2026:15:14:20 +0000] "GET /products HTTP/1.1" 404 162 "-" "curl/8.18.0"
   ```
 
-To find the collection, search the [Hub](https://app.crowdsec.net/hub/collections) for the service, or for the program name in syslog lines. Most collection pages show an example acquisition with the type to use. For example, the [dovecot collection](https://app.crowdsec.net/hub/author/crowdsecurity/collections/dovecot) expects `type: syslog`.
+To find the collection, search the [Hub](https://app.crowdsec.net/hub/collections) for the service, or for the program name in syslog lines. Most collection pages show an example acquisition with the type to use. For example, the [dovecot collection](https://app.crowdsec.net/hub/author/crowdsecurity/collections/dovecot) expects `type: syslog`. If the Hub has no collection for your service, you can write your own parser: see [Creating parsers](/docs/log_processor/parsers/create).
 
 To check the type, and whether an installed collection already parses the lines, pipe the last lines of the file to `cscli explain`:
 
@@ -121,10 +83,10 @@ Read each line's output as follows:
 | Output | Meaning | Next step |
 |---|---|---|
 | Nothing under `s00-raw` | The type is wrong. | Try another type. |
-| A parser under `s00-raw`, nothing under `s01-parse` | The type is right, but no installed parser handles the line. | Install the collection in [step 3](#3-install-the-collection-and-test-parsing). |
-| A parser under `s01-parse` | An installed collection already parses the line. For example, `crowdsecurity/linux` parses `sshd` lines. | Skip to [step 4](#4-create-the-acquisition-file). |
+| A parser under `s00-raw`, nothing under `s01-parse` | The type is right, but no installed parser handles the line. | Install the collection in [step 2](#2-install-the-collection-and-test-parsing). |
+| A parser under `s01-parse` | An installed collection already parses the line. For example, `crowdsecurity/linux` parses `sshd` lines. | Skip to [step 3](#3-create-the-acquisition-file). |
 
-## 3. Install the collection and test parsing
+## 2. Install the collection and test parsing
 
 Install the collection that you found in the previous step:
 
@@ -164,9 +126,9 @@ line: 2026-12-18T15:14:20+00:00 mail01 dovecot: imap-login: Disconnected (auth f
 		└ 🟢 crowdsecurity/dovecot-spam
 ```
 
-Some lines can still fail: parsers only keep the lines that matter for detection. For example, a `postfix/smtpd` "connect from" line or a `CRON` line is expected to fail. If the lines that you want to detect on, such as failed logins, still fail, the log format probably differs from what the parser expects. If no collection exists for your service, see [Creating parsers](/docs/log_processor/parsers/create).
+Some lines can still fail: parsers only keep the lines that matter for detection. For example, a `postfix/smtpd` "connect from" line or a `CRON` line is expected to fail. If the lines that you want to detect on, such as failed logins, still fail, the log format probably differs from what the parser expects.
 
-## 4. Create the acquisition file
+## 3. Create the acquisition file
 
 An acquisition file tells CrowdSec which files to read and which type to give their lines. Create one file per log source in the `acquis.d` directory.
 
@@ -180,6 +142,10 @@ Create the directory if it doesn't exist:
 
 :::info
 On Windows, the `acquis.d` directory is not loaded by default: add `acquisition_dir: C:\ProgramData\CrowdSec\config\acquis.d` under `crowdsec_service` in `C:\ProgramData\CrowdSec\config\config.yaml`.
+:::
+
+:::warning
+On a syslog server, check whether the daemon also writes remote logs to a file that CrowdSec already reads, such as `/var/log/syslog` or `/var/log/messages`. If CrowdSec reads the same lines from two files, it counts each event twice and triggers scenarios too early.
 :::
 
 For the syslog server, create the following file:
@@ -205,12 +171,12 @@ labels:
 
 The fields are the following:
 
-- `source`: `file` reads log files. For the other sources, see [Acquisition datasources](/docs/log_processor/data_sources/intro).
+- `source`: `file` reads log files.
 - `filenames`: the files to read. `*` matches any part of a name, so one pattern covers every remote machine, or both the access and error logs.
-- `labels.type`: the type from [step 2](#2-identify-the-log-type-and-the-collection). With a wrong type, CrowdSec reads the lines but parses none of them.
+- `labels.type`: the type from [step 1](#1-identify-the-log-type-and-the-collection). With a wrong type, CrowdSec reads the lines but parses none of them.
 - `discovery_poll_enable`: by default, CrowdSec doesn't watch directories created after it started. On a syslog server, a machine that sends logs for the first time creates a new directory, which CrowdSec ignores until its next restart. With `discovery_poll_enable: true`, CrowdSec looks for new matching files every 30 seconds.
 
-For more options, see the [file datasource](/docs/log_processor/data_sources/file).
+For more options, see the [file datasource](/docs/log_processor/data_sources/file). CrowdSec can also read logs from other sources, such as journald, Docker containers, Kubernetes pods, a syslog listener, Kafka, or cloud services. To find the `source` to use and its options, see [Acquisition datasources](/docs/log_processor/data_sources/intro).
 
 On Kubernetes, declare the source in your `values.yaml` file instead:
 
@@ -239,7 +205,7 @@ Check the configuration, then restart CrowdSec to apply it:
 FATAL crowdsec init: while loading acquisition config: /etc/crowdsec/acquis.d/shop-nginx.yaml: missing labels
 ```
 
-## 5. Check that CrowdSec reads and parses the logs
+## 4. Check that CrowdSec reads and parses the logs
 
 CrowdSec reads only the lines written after it opens a file. Wait for new activity in the logs, or generate some, then display the acquisition metrics:
 
@@ -265,7 +231,7 @@ Each new file has its own row. Read the rows as follows:
 | What you see | Meaning | Next step |
 |---|---|---|
 | The file has no row | No new line since the restart, or the path doesn't match the file. | Check that `sudo grep "to datasources" /var/log/crowdsec.log` lists the file. |
-| Lines read, but none parsed | The type is wrong, or the collection is missing. | Go back to [step 2](#2-identify-the-log-type-and-the-collection). |
+| Lines read, but none parsed | The type is wrong, or the collection is missing. | Go back to [step 1](#1-identify-the-log-type-and-the-collection). |
 | Some lines unparsed | Parsers ignore the lines that don't matter for detection. | None. |
 | Lines whitelisted | The lines come from private IP addresses, such as tests run from the server itself. | None. |
 
