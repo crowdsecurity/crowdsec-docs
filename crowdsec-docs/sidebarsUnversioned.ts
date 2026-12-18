@@ -1060,7 +1060,7 @@ const sidebarsUnversionedConfig: SidebarConfig = {
 						{
 							type: "doc",
 							id: "getting_started/post_installation/acquisition_new",
-							label: "Adding a new Acquisition",
+							label: "Add a log source",
 						},
 						{
 							type: "doc",
