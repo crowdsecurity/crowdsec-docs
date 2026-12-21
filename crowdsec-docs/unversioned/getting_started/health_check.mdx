@@ -171,6 +171,7 @@ Were all the tests related to your setup successful?
   Under **Acquisition Metrics** you should see:
   - The source name of the log files or streams that have been read and the number of lines read and parsed for each of them.
     - If you don't see any sources or some you have configured are missing, it means that the acquisition configuration is not properly set up. 
+    - If the logs of a service you want to protect are missing, because it wasn't detected or logs to a custom path, see [Add a log source](/u/getting_started/post_installation/acquisition_new).
     - A non zero number of "Lines parsed" is expected for each source, proving that the appropriate parser was found and used.
   
   Under **Parsers Metrics** you have the details of the parsers used.

@@ -45,13 +45,15 @@ By default, CrowdSec whitelists private LAN IP addresses. You can add your own I
 Acquisitions are sources of logs that CrowdSec can analyze.
 :::
 
-By default, CrowdSec attempts to detect running services and install the right parsers and scenarios. If a service is missing or logs live in a custom path, you can add acquisitions and collections manually.
+By default, CrowdSec attempts to detect running services and install the right parsers and scenarios. If a service is missing, logs live in a custom path, or this machine is a syslog server that collects the logs of other machines, add the log source manually.
 
-<div className="mt-2">
+<div className="mt-2 flex flex-wrap gap-2">
   <Button color="primary" asChild>
     <Link className="no-underline hover:no-underline !text-primary-foreground !hover:text-primary-foreground !visited:text-primary-foreground !focus:text-primary-foreground !active:text-primary-foreground" to="/u/getting_started/post_installation/acquisition">Open Acquisition Guide</Link>
   </Button>
-  
+  <Button color="primary" asChild>
+    <Link className="no-underline hover:no-underline !text-primary-foreground !hover:text-primary-foreground !visited:text-primary-foreground !focus:text-primary-foreground !active:text-primary-foreground" to="/u/getting_started/post_installation/acquisition_new">Add a log source</Link>
+  </Button>
 </div>
 
 ### 4. Profiles 🛠️
