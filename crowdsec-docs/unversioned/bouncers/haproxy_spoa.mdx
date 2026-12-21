@@ -206,7 +206,7 @@ frontend http-in
     acl html_rejected req.hdr(Accept) -m reg "text/html;q=0"
 
     acl has_contact_url var(txn.crowdsec.contact_us_url) -m found
-    acl empty_contact_url var(txn.crowdsec.contact_us_url) -m str ""
+    acl empty_contact_url var(txn.crowdsec.contact_us_url) -m len 0
 
     http-request send-spoe-group crowdsec crowdsec-http-body if body_within_limit || !{ req.body_size -m found }
     http-request send-spoe-group crowdsec crowdsec-http-no-body if !body_within_limit { req.body_size -m found }
@@ -655,7 +655,7 @@ frontend http-in
     acl html_rejected req.hdr(Accept) -m reg "text/html;q=0"
 
     acl has_contact_url var(txn.crowdsec.contact_us_url) -m found
-    acl empty_contact_url var(txn.crowdsec.contact_us_url) -m str ""
+    acl empty_contact_url var(txn.crowdsec.contact_us_url) -m len 0
 
     http-request send-spoe-group crowdsec crowdsec-http-body if body_within_limit || !{ req.body_size -m found }
     http-request send-spoe-group crowdsec crowdsec-http-no-body if !body_within_limit { req.body_size -m found }
