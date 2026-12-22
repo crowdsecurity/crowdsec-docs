@@ -10,7 +10,7 @@ const AcademyPromo = ({ ...props }): React.JSX.Element => {
 				<div className="row">
 					<div className="col">
 						{!!props.image && (
-							<a href={LINK} target="_blank">
+							<a href={LINK} target="_blank" rel="noopener">
 								<img src={`/img/academy/${props.image}`} alt={props.title} />
 							</a>
 						)}
@@ -18,7 +18,7 @@ const AcademyPromo = ({ ...props }): React.JSX.Element => {
 					<div className="col">
 						{!!props.description && <p>{props.description}</p>}
 						{!!props.course && (
-							<a href={LINK} target="_blank">
+							<a href={LINK} target="_blank" rel="noopener">
 								<strong>Learn with CrowdSec Academy</strong>
 							</a>
 						)}

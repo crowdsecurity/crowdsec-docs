@@ -351,7 +351,7 @@ const config: Config = {
 		v4: {
 			removeLegacyPostBuildHeadAttribute: true,
 		},
-		experimental_faster: true,
+		faster: true,
 	},
 	title: "CrowdSec",
 	tagline: "CrowdSec - Real-time & crowdsourced protection against aggressive IPs",
@@ -400,7 +400,7 @@ const config: Config = {
 			rel: "stylesheet",
 		},
 	],
-	themes: ["@docusaurus/theme-mermaid"],
+	themes: ["@docusaurus/theme-mermaid", "@docsearch/docusaurus-adapter"],
 	themeConfig: {
 		image: "img/crowdsec_og_image.png",
 		// og:image and twitter:card are already emitted from `image` above; don't redeclare them.
@@ -424,10 +424,10 @@ const config: Config = {
 			textColor: "#131132",
 			isCloseable: true,
 		},
-		algolia: {
+		docsearch: {
 			appId: "PWTZ94KULF",
 			apiKey: "31673122672f1eb819e16c87468e53b4",
-			indexName: "crowdsec",
+			indices: [{ name: "crowdsec" }],
 			contextualSearch: true,
 		},
 		zooming: {

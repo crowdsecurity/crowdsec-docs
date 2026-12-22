@@ -1,10 +1,20 @@
 import CIcon from "@coreui/icons-react";
-import { sanitizeTabsChildren, useScrollPositionBlocker, useTabs } from "@docusaurus/theme-common/internal";
+import {
+	sanitizeTabsChildren,
+	TabsProvider,
+	useScrollPositionBlocker,
+	useTabs,
+	useTabsContextValue,
+} from "@docusaurus/theme-common/internal";
 import useIsBrowser from "@docusaurus/useIsBrowser";
 import clsx from "clsx";
-import React, { cloneElement } from "react";
+import React, { type ReactNode } from "react";
 
-const TabList = ({ className, block, selectedValue, selectValue, tabValues }): React.JSX.Element => {
+// Since Docusaurus 3.10, tab state lives in a context (TabsProvider) that TabItem reads itself.
+const TabList = ({ className }: { className?: string }): React.JSX.Element => {
+	const { block, selectedValue, selectValue, tabValues: rawTabValues } = useTabs();
+	// Our <Tabs values> entries carry an extra `icon` (see src/components/formatted-tabs.tsx).
+	const tabValues = rawTabValues as ReadonlyArray<(typeof rawTabValues)[number] & { icon?: string | string[] }>;
 	const tabRefs = [];
 	const { blockElementScrollPositionUntilNextRender } = useScrollPositionBlocker();
 	const handleTabChange = (event) => {
@@ -74,29 +84,7 @@ const TabList = ({ className, block, selectedValue, selectValue, tabValues }): R
 		</div>
 	);
 };
-function TabContent({ lazy, children, selectedValue }) {
-	const childTabs = (Array.isArray(children) ? children : [children]).filter(Boolean);
-	if (lazy) {
-		const selectedTabItem = childTabs.find((tabItem) => tabItem.props.value === selectedValue);
-		if (!selectedTabItem) {
-			// fail-safe or fail-fast? not sure what's best here
-			return null;
-		}
-		return cloneElement(selectedTabItem, { className: "margin-top--md" });
-	}
-	return (
-		<div className="margin-top--md">
-			{childTabs.map((tabItem) =>
-				cloneElement(tabItem, {
-					key: tabItem.props.value,
-					hidden: tabItem.props.value !== selectedValue,
-				})
-			)}
-		</div>
-	);
-}
-function TabsComponent(props) {
-	const tabs = useTabs(props);
+function TabsContainer({ className, children }: { className?: string; children: ReactNode }) {
 	return (
 		<div
 			className={clsx("tabs-container")}
@@ -104,21 +92,23 @@ function TabsComponent(props) {
 				marginBottom: "var(--ifm-leading)", // Ensure the tabs container has a bottom margin to avoid overlap with the content below
 			}}
 		>
-			<TabList {...props} {...tabs} />
-			<TabContent {...props} {...tabs} />
+			<TabList className={className} />
+			{/* TabItem hides itself (or renders nothing when lazy) based on the selected value */}
+			<div className="margin-top--md">{children}</div>
 		</div>
 	);
 }
 export default function Tabs(props) {
 	const isBrowser = useIsBrowser();
+	const value = useTabsContextValue(props);
 	return (
-		<TabsComponent
+		<TabsProvider
+			value={value}
 			// Remount tabs after hydration
 			// Temporary fix for https://github.com/facebook/docusaurus/issues/5653
 			key={String(isBrowser)}
-			{...props}
 		>
-			{sanitizeTabsChildren(props.children)}
-		</TabsComponent>
+			<TabsContainer className={props.className}>{sanitizeTabsChildren(props.children)}</TabsContainer>
+		</TabsProvider>
 	);
 }
