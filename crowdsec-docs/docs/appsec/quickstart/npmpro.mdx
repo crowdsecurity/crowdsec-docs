@@ -1,0 +1,188 @@
+---
+id: npmpro
+title: "NPMpro WAF QuickStart"
+sidebar_label: "QuickStart - NPMpro"
+description: "Run CrowdSec's open-source Web Application Firewall (WAF) and log-based detection behind NPMpro, an Nginx Proxy Manager fork with a built-in CrowdSec bouncer, using Docker Compose."
+---
+
+# CrowdSec WAF QuickStart for NPMpro
+
+Protect web applications running behind [NPMpro](https://github.com/TheBlackBush/NPMpro) (a hardened Nginx Proxy Manager fork that ships nginx with the CrowdSec Lua bouncer built in) with CrowdSec's [AppSec (WAF) Component](/appsec/intro.md#introduction) and the log-based scenarios of the `TheBlackBush/npmpro` collection.
+
+The setup runs CrowdSec in its own container next to NPMpro. CrowdSec reads the NPMpro logs and runs the AppSec listener; the bouncer inside NPMpro asks it about every request.
+
+## Prerequisites
+
+- **Docker** and **Docker Compose** installed.
+- NPMpro running from its `compose.yaml` with `network_mode: host` (the default), so nginx sees the real client IPs and reaches CrowdSec on `127.0.0.1`.
+- CrowdSec **1.8.2 or newer**: the `TheBlackBush/npmpro` collection is on the hub of those versions only.
+- Ports **8080/TCP** (Local API) and **7422/TCP** (AppSec) free on `127.0.0.1` of the host.
+- If NPMpro sits behind another proxy, CDN or tunnel, configure its trusted proxy IPs first, otherwise CrowdSec sees (and bans) the IP of that proxy.
+
+The paths below assume the default volumes: NPMpro data in `/opt/npmpro` and CrowdSec in `/opt/crowdsec` on the host. Adjust them if yours differ.
+
+## 1. Add the CrowdSec container
+
+The NPMpro [`compose.yaml`](https://github.com/TheBlackBush/NPMpro/blob/main/compose.yaml) contains a commented `crowdsec` service. Uncomment it, set `TZ` and set `COLLECTIONS` to `TheBlackBush/npmpro`:
+
+```yaml title="compose.yaml"
+  crowdsec:
+    container_name: crowdsec
+    restart: unless-stopped
+    image: docker.io/crowdsecurity/crowdsec:latest
+    pull_policy: always
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:7422:7422"
+      - "127.0.0.1:8080:8080"
+    environment:
+      - "TZ=Europe/Berlin"
+      - "USE_WAL=true"
+      - "COLLECTIONS=TheBlackBush/npmpro"
+    volumes:
+      - "/opt/crowdsec/conf:/etc/crowdsec"
+      - "/opt/crowdsec/data:/var/lib/crowdsec/data"
+      - "/opt/npmpro/nginx/logs:/opt/npmpro/nginx/logs:ro"
+```
+
+- The [`TheBlackBush/npmpro`](https://app.crowdsec.net/hub/author/TheBlackBush/collections/npmpro) collection installs the NPMpro log parser, the NPMpro scenarios (web UI login brute force, repeated bad requests, TLS probes), the generic HTTP scenarios and the AppSec virtual patching and generic rules, so no separate AppSec collection install is needed.
+- The last volume gives CrowdSec read-only access to the NPMpro logs at the same path as on the host.
+- Both ports are published on `127.0.0.1` only, so the Local API and AppSec are not reachable from your network.
+
+Start it once so it creates its configuration in `/opt/crowdsec/conf`:
+
+```bash
+docker compose up -d crowdsec
+```
+
+## 2. Update the hub
+
+The CrowdSec image can ship an outdated hub index. Update it and the installed items:
+
+```bash
+docker exec crowdsec cscli hub update
+docker exec crowdsec cscli hub upgrade
+```
+
+CrowdSec loads the upgraded items when it restarts in step 4.
+
+## 3. Create the acquisition file
+
+NPMpro writes the log files by itself while its CrowdSec bouncer is enabled. Create `/opt/crowdsec/conf/acquis.d/npmpro.yaml`:
+
+```bash
+sudo mkdir -p /opt/crowdsec/conf/acquis.d
+sudo tee /opt/crowdsec/conf/acquis.d/npmpro.yaml > /dev/null <<'EOF'
+filenames:
+  - /opt/npmpro/nginx/logs/access.log
+  - /opt/npmpro/nginx/logs/error.log
+  - /opt/npmpro/nginx/logs/stream.log
+  - /opt/npmpro/nginx/logs/tls.log
+labels:
+  type: npmpro
+---
+listen_addr: 0.0.0.0:7422
+appsec_configs:
+  - crowdsecurity/appsec-default
+name: appsec
+source: appsec
+labels:
+  type: appsec
+EOF
+```
+
+- The first part reads the NPMpro logs with the `TheBlackBush/npmpro-logs` parser (`type: npmpro`). The parser reads the classic and the JSON log format. From the error log it reads only rate-limit lines, from `tls.log` only failed TLS handshakes. `tls.log` exists once **TLS handshake log** is on in **Settings**, **Logs & monitoring**; CrowdSec logs `No matching files` for a file that is missing at its start, so restart it after turning that on.
+- The second part starts the AppSec Component on port 7422. `0.0.0.0` is the address inside the CrowdSec container; step 1 publishes it on `127.0.0.1` of the host only.
+
+## 4. Restart CrowdSec
+
+```bash
+docker restart crowdsec
+docker logs crowdsec
+```
+
+The logs show that the AppSec Component listens on `0.0.0.0:7422`. For the log files `No matching files` is expected for now: NPMpro creates them in step 6.
+
+## 5. Create a bouncer key
+
+```bash
+docker exec crowdsec cscli bouncers add npmpro -o raw
+```
+
+Copy the printed key; it is shown only once.
+
+## 6. Connect NPMpro
+
+In the NPMpro web UI, open **Settings**, **CrowdSec**:
+
+1. Turn on **Enable the bouncer**.
+2. **LAPI URL**: `http://127.0.0.1:8080`
+3. **API key**: the key from step 5.
+4. **AppSec URL**: `http://127.0.0.1:7422`
+5. **Admin UI and CrowdSec**: **Bans only**.
+6. Click **Test connection**, then **Save**.
+
+The test answers `LAPI reachable, key accepted` and `AppSec answers`. The settings apply at once; NPMpro does not restart. Saving checks the connection first and names the reason when the key, the Local API or AppSec does not answer.
+
+NPMpro now writes the log files, and CrowdSec never reads a file that was missing at its start. Restart it once more:
+
+```bash
+docker restart crowdsec
+```
+
+## Verify
+
+### AppSec
+
+Request a path that a virtual patch blocks on one of your proxy hosts (replace `app.example.com` with a proxy host of yours; a 404 host does not block it):
+
+```bash
+curl -I https://app.example.com/.env
+```
+
+You should get a `403 Forbidden` response, and the request shows up in the AppSec metrics:
+
+```bash
+docker exec crowdsec cscli metrics show appsec
+```
+
+<details>
+<summary>What just happened?</summary>
+
+1. `curl` hit NPMpro at `/.env`.
+2. The bouncer built into NPMpro forwarded the request to the AppSec Component on `127.0.0.1:7422`.
+3. AppSec matched the [`vpatch-env-access`](https://app.crowdsec.net/hub/author/crowdsecurity/waf-rules/vpatch-env-access) rule and answered `403`.
+4. NPMpro served the ban page.
+
+</details>
+
+Repeated hits like this can get your IP banned. Test from a second device, or remove the decision afterwards with `docker exec crowdsec cscli decisions delete --ip <ip>`.
+
+### Log parsing
+
+```bash
+docker exec crowdsec cscli metrics
+```
+
+The acquisition table should list `/opt/npmpro/nginx/logs/access.log` with "Lines parsed" close to "Lines read". If "Lines unparsed" grows instead, run the hub update from step 2 again. The `error.log` row can show unparsed lines: the parser reads only its rate-limit lines.
+
+### Login brute force scenario
+
+The `TheBlackBush/npmpro-login-bf` scenario bans IPs that fail to log into the NPMpro web UI (default admin port `81`) repeatedly. From a second device, submit a wrong password six times in a row, then check:
+
+```bash
+docker exec crowdsec cscli decisions list
+```
+
+The device's IP is listed with the reason `TheBlackBush/npmpro-login-bf`, and it now gets the ban page. Remove the ban with `docker exec crowdsec cscli decisions delete --ip <ip>`.
+
+:::warning
+Do not run this test from the IP you manage the server from: the bouncer also protects the web UI port, so you would lock yourself out until the ban expires.
+:::
+
+## Next steps
+
+- Read the NPMpro wiki for all settings, protection options and troubleshooting: [CrowdSec](https://github.com/TheBlackBush/NPMpro/wiki/CrowdSec), [CrowdSec: Settings](https://github.com/TheBlackBush/NPMpro/wiki/CrowdSec-Settings), [CrowdSec: Protection](https://github.com/TheBlackBush/NPMpro/wiki/CrowdSec-Protection), [CrowdSec: Log format](https://github.com/TheBlackBush/NPMpro/wiki/CrowdSec-Log-format) and [CrowdSec: Troubleshooting](https://github.com/TheBlackBush/NPMpro/wiki/CrowdSec-Troubleshooting).
+- Monitor alerts with `docker exec crowdsec cscli alerts list` or in the [CrowdSec Console](https://app.crowdsec.net); see [how to enroll in the Console](/u/getting_started/post_installation/console).
+- Review the [AppSec troubleshooting guide](/appsec/troubleshooting.md) if you need to investigate or refine the deployment.
+- Explore [WAF deployment strategies](/appsec/advanced_deployments.mdx), [rules syntax](/appsec/rules_syntax.md), [rule creation](/appsec/create_rules.md), and [benchmarks](/appsec/benchmark.md) to go further.
