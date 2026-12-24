@@ -36,6 +36,8 @@ Defaults to `127.0.0.1:7422`.
 The path the Application Security Component will respond to.
 Defaults to `/`.
 
+Remediation components that support [protocol v2](/appsec/protocol_v2.md) also use `_capabilities` and `_csa` under this path. If a reverse proxy sits in front of the component, it must let them through.
+
 ### `appsec_configs`
 
 The list of appsec-configs to use (as seen in `cscli appsec-configs list`).
@@ -75,6 +77,8 @@ Defaults to 200ms.
 How long to wait for the remediation component to finish sending the request body before giving up and processing whatever was received. Accepts value supported by [time.ParseDuration](https://pkg.go.dev/time#ParseDuration).
 Set to `0` to disable the timeout.
 Defaults to 1s.
+
+With [protocol v2](/appsec/protocol_v2.md), this is how long to wait without receiving any data. When it expires, the request is blocked instead of being inspected partially. Receiving a request can't take more than 30s in total, even when this timeout is disabled.
 
 ### `cert_file`
 
