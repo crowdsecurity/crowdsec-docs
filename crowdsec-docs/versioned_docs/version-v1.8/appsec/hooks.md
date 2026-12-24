@@ -109,6 +109,8 @@ This hook is intended to be used to disable rules only for this particular reque
 | `DisableBodyInspection`     | `func()`                             | Skip body inspection for the current request (also bypasses the maximum body size check). See [Request body size handling](#request-body-size-handling)                                                                                                         |
 | `AllowProtocolError`        | `func(kind str)`                     | Let the current request be evaluated despite a protocol error of this kind (`ProtocolErrorMalformedURI` or `ProtocolErrorTooManyArgs`), instead of dropping it. See [Protocol errors](#protocol-errors) |
 | `ProtocolErrors`            | `[]string`                           | Kinds of the protocol errors found in the request before evaluation (`"malformed_uri"`). See [Protocol errors](#protocol-errors) |
+| `HeadersIncomplete`         | `bool`                               | `true` if the remediation component received headers that it could not forward. Always `false` with [protocol v1](protocol.md). See [Incomplete headers](#incomplete-headers) |
+| `HeadersRebuilt`            | `bool`                               | `true` if the order and case of the headers are not the client's, because the remediation component doesn't have access to them. Only set with [protocol v2](protocol_v2.md): always `false` with v1, which never keeps them |
 | `ValidateRequestWithSchema` | `func(ref str) bool`                 | Validate the current request against an OpenAPI schema previously loaded under `ref` (returns `true` on success). On failure, structured details are published to `hook_vars` (see [OpenAPI Schema Validation](api_validation.md#validation-result-variables)). |
 | `RateLimit`                 | `func(key str, limit str, source str?) bool` | Rate limit the current request under `key` (eg, `"5/m"`), per client IP or per `source` value. Over the limit, the request is blocked with a `429` and `true` is returned. In-band only. See [Rate Limiting](rate_limiting.md).                                     |
 | `hook_vars`                 | `map[string]string`                  | Per-request scratch space shared with later hooks and propagated to the resulting event. Helpers such as `ValidateRequestWithSchema` publish their results here.                                                                                                |
@@ -373,6 +375,19 @@ pre_eval:
   - filter: req.URL.Path startsWith "/upload"
     apply:
       - DisableBodyInspection()
+```
+
+### Incomplete headers
+
+With [protocol v2](protocol_v2.md), a remediation component reports when a request has headers that it could not forward, for example because its platform limits their number. The WAF can't inspect these headers. By default, the request is evaluated without them, a warning is logged, and the `cs_appsec_incomplete_headers_total` [metric](/observability/prometheus.md) is incremented.
+
+To block these requests instead:
+
+```yaml
+pre_eval:
+  - filter: IsInBand && HeadersIncomplete
+    apply:
+      - DropRequest("incomplete headers")
 ```
 
 ### Protocol errors

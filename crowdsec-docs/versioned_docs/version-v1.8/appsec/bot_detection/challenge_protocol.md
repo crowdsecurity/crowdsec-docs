@@ -72,7 +72,7 @@ All of them come back in exactly the same envelope as the challenge page: HTTP `
 
 A remediation component that drops `Set-Cookie` on the submit response leaves the browser with nothing to replay, and the visitor is challenged forever. Two related requirements:
 
-- The `POST` body of a submit request must be forwarded to the AppSec component, so this request is relayed as a `POST` per the [base protocol](../protocol.md).
+- The `POST` body of a submit request must be forwarded to the AppSec component, so this request is relayed as a `POST` per the [base protocol](../protocol.md). With [protocol v2](../protocol_v2.md), it is sent in an envelope like any other request.
 - Subsequent requests must keep carrying the browser's `Cookie` header through to the AppSec component — that is how a solved challenge is recognised and answered with `allow`.
 
 The remediation component never parses, validates or mints challenge cookies. They are sealed by the AppSec component under the [master secret](configuration.md#key-management) and are opaque to everything else.
@@ -84,7 +84,7 @@ The remediation component never parses, validates or mints challenge cookies. Th
 - Set every `user_headers` entry, **replacing** any header of the same name already set on the response, and emit each `user_cookies` entry as a **separate** `Set-Cookie` header — never joined with commas.
   `Content-Security-Policy` is the one that matters most here: browsers enforce every policy they receive, so a site-wide CSP left next to the challenge's blocks the challenge page's inline script and blob worker. Operators must also make sure their web server does not add its own next to it — see [Content-Security-Policy](enable.md#content-security-policy).
 - Forward the request body on `POST` submissions.
-- Send the real client IP in `X-Crowdsec-Appsec-Ip` on *every* request, challenge assets and submissions included. The AppSec component uses it as the client IP for Coraza, allowlists, country rules and the `client_ip` of every event it emits, so a proxy address here silently attributes all challenge traffic to your own infrastructure.
+- Send the real client IP in `X-Crowdsec-Appsec-Ip` (`client_ip` in [protocol v2](../protocol_v2.md#meta)) on *every* request, challenge assets and submissions included. The AppSec component uses it as the client IP for Coraza, allowlists, country rules and the `client_ip` of every event it emits, so a proxy address here silently attributes all challenge traffic to your own infrastructure.
 - Fail closed: if the challenge cannot be served, treat the request as `ban`.
 - Treat `challenge` as more restrictive than `captcha` and less restrictive than `ban`, when picking the most restrictive of several remediations:
 
@@ -108,7 +108,7 @@ The remediation component never parses, validates or mints challenge cookies. Th
 
 ## Security notes
 
-- The client IP sent in `X-Crowdsec-Appsec-Ip` must come from a source the component itself controls. If it is read from a forwarding header, that header must be overwritten by the proxy on every request — a client-supplied value here decides allowlisting and country rules.
+- The client IP sent in `X-Crowdsec-Appsec-Ip`, or `client_ip` in protocol v2, must come from a source the component itself controls. If it is read from a forwarding header, that header must be overwritten by the proxy on every request — a client-supplied value here decides allowlisting and country rules.
 - Emit `Set-Cookie` as repeated headers, and forward the browser's `Cookie` header untouched.
 - Do not leak the AppSec JSON envelope to the browser on a block: return a plain `403` instead.
 - The internal challenge paths must be terminated by the remediation component. If they reach the origin, the challenge is bypassable by simply requesting them.
@@ -117,5 +117,6 @@ The remediation component never parses, validates or mints challenge cookies. Th
 
 - [How it works](how_it_works.md) — the challenge exchange from the visitor's point of view.
 - [WAF / Bouncer communication protocol](../protocol.md) — headers, status codes and the base envelope.
+- [WAF / Bouncer communication protocol v2](../protocol_v2.md) — the binary request envelope.
 - [Bot detection configuration](configuration.md) — master secret, key rotation and cookie TTL.
 - [Hooks reference](hooks.md) — `SendChallenge()`, `GrantChallengeCookie()`, `RejectSubmission()`.
