@@ -122,6 +122,7 @@ We'll trigger the dummy scenario `crowdsecurity/appsec-generic-test` by accessin
 
 **Notes:**
 - This scenario can only be triggered again after a 1-minute delay.
+- If the `crowdsecurity/appsec-crs` collection is also loaded, the request can match the CRS rule 901340 too, and the alert may be listed under that rule (named `Enabling body inspection`) instead of `crowdsecurity/appsec-generic-test`. If the command above returns nothing, list the alerts for the IP that sent the request: `cscli alerts list --ip <ip>`.
 </details>
 
 * * *
