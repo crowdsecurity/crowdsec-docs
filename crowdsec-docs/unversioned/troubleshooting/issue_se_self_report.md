@@ -87,7 +87,7 @@ Check the `source_ip` value in the parsed output.
 
 1. Configure the proxy to send the client address, usually through the `X-Forwarded-For` or `X-Real-IP` header.
 2. Configure the backend to replace the connecting address with the forwarded one before logging. With nginx use the `set_real_ip_from` and `real_ip_header` directives of the `ngx_http_realip_module`. With Apache use `mod_remoteip` with `RemoteIPHeader` and `RemoteIPTrustedProxy`.
-3. If the **Local API** itself is behind a proxy, set `use_forwarded_for_headers` and `trusted_proxies` in `config.yaml`. See [Local API behind a reverse proxy](/docs/local_api/configuration#server).
+3. If the **Local API** itself is behind a proxy, set `use_forwarded_for_headers` and `trusted_proxies` in `config.yaml`. Only do this if the proxy is trusted and replaces the `X-Forwarded-For` header, and always set `trusted_proxies`: it defaults to `0.0.0.0/0`, which trusts the header from anyone. See [Local API behind a reverse proxy](/docs/local_api/configuration#server).
 
 CrowdSec parsers read the client address field of the standard log formats (`remote_addr` for nginx, `%h` or `%a` for Apache). They do not read the `X-Forwarded-For` header themselves, so the real IP must already be substituted in that field when the line is written.
 

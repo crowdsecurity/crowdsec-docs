@@ -122,9 +122,9 @@ You can also refer [here](/local_api/tls_auth.md) for the documentation about TL
 
 ##### Reverse Proxy
 
-We cannot cover all the reverse proxies available, please refer to the documentation of the reverse proxy you are using. However, the reverse proxy must send the connecting IP address as the `X-Forwarded-For` header to the Local API.
+We cannot cover all the reverse proxies available, please refer to the documentation of the reverse proxy you are using. However, the reverse proxy must send the connecting IP address as the `X-Forwarded-For` header to the Local API, **replacing** any value sent by the client.
 
-However, when the Local API is behind a reverse proxy you will need to configure the `trusted_proxies` and `use_forwarded_for_headers` options under `api.server` within the `config.yaml` file to be able to get the correct IP address within the database.
+When the Local API is behind a reverse proxy you will need to configure the `trusted_proxies` and `use_forwarded_for_headers` options under `api.server` within the `config.yaml` file to be able to get the correct IP address within the database.
 
 ```yaml
 api:
@@ -133,6 +133,15 @@ api:
     trusted_proxies:
       - "127.0.0.1" ## Change this to the proxy IP this is presuming the proxy is on the same machine
 ```
+
+:::danger
+
+- Only enable `use_forwarded_for_headers` if the Local API is behind a trusted proxy that **replaces** the `X-Forwarded-For` header. Otherwise, clients can spoof their IP address and get around IP-based restrictions such as `trusted_ips`.
+- Always set `trusted_proxies`. If it is not set, it defaults to `0.0.0.0/0`, and the header is trusted from **any** IPv4 address. It is very strongly recommended to list only the exact addresses of your proxies.
+
+See [`use_forwarded_for_headers`](/configuration/crowdsec_configuration.md#use_forwarded_for_headers) and [`trusted_proxies`](/configuration/crowdsec_configuration.md#trusted_proxies) for details.
+
+:::
 
 See where the `config.yaml` file is located on your operating system [here](/u/troubleshooting/configuration#where-is-configuration-stored)
 
