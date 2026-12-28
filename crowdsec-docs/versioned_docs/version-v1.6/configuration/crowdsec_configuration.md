@@ -251,7 +251,9 @@ api:
     listen_uri: "<listen_uri>" # host:port
     listen_socket: "<path_to_socket>" # path to a unix socket
     profiles_path: "<path_to_profile_file>"
-    use_forwarded_for_headers: "<true|false>"
+    use_forwarded_for_headers: "<true|false>" # only enable behind a trusted proxy that replaces X-Forwarded-For
+    trusted_proxies: # IPs or IP ranges of your reverse proxies, defaults to 0.0.0.0/0 (trust everyone)
+      #- 10.0.0.1
     console_path: <path_to_console_file>
     online_client:
       sharing: "(true|false)"
@@ -823,7 +825,9 @@ api:
     listen_uri: "<listen_uri>" # host:port
     listen_socket: "<path_to_socket>" # path to a unix socket
     profiles_path: "<path_to_profile_file>"
-    use_forwarded_for_headers: "(true|false)"
+    use_forwarded_for_headers: "(true|false)" # only enable behind a trusted proxy that replaces X-Forwarded-For
+    trusted_proxies: # IPs or IP ranges of your reverse proxies, defaults to 0.0.0.0/0 (trust everyone)
+      #- 10.0.0.1
     console_path: <path_to_console_file>
     online_client:
       sharing: "(true|false)"
@@ -938,7 +942,9 @@ server:
   listen_uri: <listen_uri> # host:port
   listen_socket: <path_to_socket> # path to a unix socket
   profiles_path: <path_to_profile_file>
-  use_forwarded_for_headers: (true|false)
+  use_forwarded_for_headers: (true|false) # only enable behind a trusted proxy that replaces X-Forwarded-For
+  trusted_proxies: # IPs or IP ranges of your reverse proxies, defaults to 0.0.0.0/0 (trust everyone)
+    #- 10.0.0.1
   trusted_ips: # IPs or IP ranges which should have admin API access
     #- 127.0.0.1
     #- ::1
@@ -1046,7 +1052,36 @@ cidrs:
 ##### `use_forwarded_for_headers`
 > bool
 
-Allow the usage of `X-Forwarded-For` or `X-Real-IP` to get the client IP address. Do not enable if you are not running the LAPI behind a trusted reverse-proxy or LB.
+Use the `X-Forwarded-For` or `X-Real-IP` header to get the client IP address, instead of the address of the connection. Defaults to `false`.
+
+:::danger
+
+Only enable this option if the Local API is behind a trusted reverse proxy or load balancer that **replaces** the `X-Forwarded-For` header sent by the client. A proxy that passes the client's header through, or a Local API that clients can also reach directly, lets clients choose the IP address the Local API sees.
+
+The Local API relies on this address for access control: a client that spoofs it can match [`trusted_ips`](#trusted_ips) or the `allowed_ranges` of [`auto_registration`](#auto_registration). These checks come in addition to the usual credentials or registration token, but no longer restrict where requests come from.
+
+Always set [`trusted_proxies`](#trusted_proxies) when enabling this option.
+
+:::
+
+##### `trusted_proxies`
+> list
+
+IPs or IP ranges of the reverse proxies allowed to set the client IP address. The `X-Forwarded-For` and `X-Real-IP` headers are ignored when the connection comes from any other address.
+
+```yaml
+use_forwarded_for_headers: true
+trusted_proxies:
+  - 10.0.0.1
+```
+
+:::warning
+
+If `use_forwarded_for_headers` is enabled and `trusted_proxies` is not set, it defaults to `0.0.0.0/0`: the headers are trusted from **any** IPv4 address. It is very strongly recommended to set it to the exact addresses of your proxies.
+
+:::
+
+Setting `trusted_proxies` also enables `use_forwarded_for_headers`, even if that option is unset or `false`.
 
 ##### `online_client`
 

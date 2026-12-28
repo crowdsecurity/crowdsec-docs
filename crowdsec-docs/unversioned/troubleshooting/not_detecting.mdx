@@ -93,7 +93,7 @@ Only trust proxies you actually control, and keep the trusted ranges up to date 
 :::
 
 :::info
-If the **Local API** itself is behind a proxy, also set `use_forwarded_for_headers` and `trusted_proxies` in `config.yaml`. See [Local API behind a reverse proxy](/docs/local_api/configuration#server).
+If the **Local API** itself is behind a proxy, also set `use_forwarded_for_headers` and `trusted_proxies` in `config.yaml`. Only do this if the proxy is trusted and replaces the `X-Forwarded-For` header, and always set `trusted_proxies`: it defaults to `0.0.0.0/0`, which trusts the header from anyone. See [Local API behind a reverse proxy](/docs/local_api/configuration#server).
 :::
 
 ## Is scenario X working on my logs?
