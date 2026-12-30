@@ -905,6 +905,13 @@
         },
         {
           "type": "doc",
+          "id": "appsec/protocol_v2",
+          "customProps": {
+            "tag": "new"
+          }
+        },
+        {
+          "type": "doc",
           "id": "appsec/benchmark"
         },
         {

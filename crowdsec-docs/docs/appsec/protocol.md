@@ -11,6 +11,12 @@ This section is only relevant if you want to add support for the CrowdSec applic
 
 :::
 
+:::tip
+
+This page describes v1 of the protocol. [Protocol v2](protocol_v2.md) sends the request in a binary envelope, which gives the WAF a more accurate view of it. New remediation components should implement both: v2, and v1 for the engines that don't support it.
+
+:::
+
 ## Introduction
 
 To interact with the CrowdSec application security component, a protocol must be followed.
@@ -106,6 +112,8 @@ According to the result of the processing of the HTTP request, the application s
 | `401`     | The remediation component is not authenticated. It must use the same API Key that was generated to pull the local API request                           | `null`                                                                                   |
 
 In case of a `403` response, the body will contain the action to take and the HTTP status code to return to the client.
+
+Engines that support [protocol v2](protocol_v2.md) add an `X-Crowdsec-Appsec-Capabilities` header to the `200` and `403` responses. It can be ignored by components that only support v1.
 
 ## Bot detection
 

@@ -772,6 +772,13 @@ const sidebarsConfig: SidebarConfig = {
 			label: "References",
 			items: [
 				{ type: "doc", id: "appsec/protocol" },
+				{
+					type: "doc",
+					id: "appsec/protocol_v2",
+					customProps: {
+						tag: "new",
+					},
+				},
 				{ type: "doc", id: "appsec/benchmark" },
 				{ type: "doc", id: "appsec/request_lifecycle" },
 			],

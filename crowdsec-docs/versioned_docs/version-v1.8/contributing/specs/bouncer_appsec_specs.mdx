@@ -207,7 +207,7 @@ AppSec is disabled by default and activable if url exists configurable field app
   * Default endpoint `http://127.0.0.1:7422`
   * Auth by API key passed in the header **X-Crowdsec-Appsec-Api-Key** (same value as the LAPI api_key)  
 * Request forwarding  
-  * You can find information about the forwarding protocol on this doc page: [AppSec protocol](/appsec/protocol.md)  
+  * You can find information about the forwarding protocol on these doc pages: [AppSec protocol v2](/appsec/protocol_v2.md), and [v1](/appsec/protocol.md) for the engines that don't support v2  
   * When forwarding the query to the AppSec endpoint, the security engine will evaluate the actions to do and return the appropriate response code that the remediation component should display.   
     * ⚠️ At the exception of codes **500** and **401** which mean that the forwarding or authentication to the endpoint failed. For those response codes you should trigger the fallback described there after..  
   * ⚠️ As stated earlier this is a blocking process  
