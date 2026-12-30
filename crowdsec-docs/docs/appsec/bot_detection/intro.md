@@ -31,14 +31,15 @@ For the full request flow, see [How it works](how_it_works.md).
 
 ## Prerequisites
 
+- CrowdSec 1.8.0+.
 - A working AppSec setup. If you don't have one yet, follow the [general AppSec quickstart](../quickstart/general.mdx).
-- A **compatible bouncer**. The currently compatible ones (look for the **Bot Detection** badge at the top of their page) are:
-  - [Apache](/u/bouncers/apache_bouncer)
-  - [Nginx](/u/bouncers/nginx)
-  - [OpenResty](/u/bouncers/openresty)
-  - [HAProxy SPOA](/u/bouncers/haproxy_spoa)
-  - [Traefik](/u/bouncers/traefik)
-  - [Envoy](/u/bouncers/envoy)
+- A **compatible Remediation Component (bouncer)**, with the **Bot Detection** badge on its page:
+  - [Apache](/u/bouncers/apache_bouncer) 1.0.0+
+  - [Nginx](/u/bouncers/nginx) 1.2.0+
+  - [OpenResty](/u/bouncers/openresty) 1.2.0+
+  - [HAProxy SPOA](/u/bouncers/haproxy_spoa) 0.4.0+
+  - [Traefik](/u/bouncers/traefik) 1.8.0+
+  - [Envoy](/u/bouncers/envoy) 0.8.1+
 - An **engine host able to run the challenge runtime**. Obfuscating the challenge JavaScript needs a WebAssembly runtime in compiler mode: `arm64`, or `amd64` with SSE4.1 support. The host must also let CrowdSec map executable memory, which W^X hardening, a seccomp profile or a SELinux policy can deny. If either is missing, the AppSec datasource fails to load with `wasm compiler mode unavailable` or `failed to create wasm runtime in compiler mode` and CrowdSec does not start.
 - **Clients that run JavaScript and accept cookies**, since the challenge is solved in the browser and its outcome is carried by a cookie. A browser with cookies disabled is shown an explicit error instead of being challenged over and over. Legitimate non-browser clients (API consumers, monitoring, …) must be [excluded from the challenge](whats_included.md#path-exclusion-configs) or allowlisted.
 

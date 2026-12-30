@@ -12,6 +12,7 @@ The challenge itself doesn't change: your page carries the same proof-of-work, f
 
 ## Before you begin
 
+- CrowdSec 1.8.3+.
 - Bot detection is enabled and serves the built-in challenge page. See [Enable bot detection](enable.md).
 - You know where your CrowdSec data directory is. It's `/var/lib/crowdsec/data/` by default, and `config_paths.data_dir` in `/etc/crowdsec/config.yaml` otherwise.
 
