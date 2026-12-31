@@ -250,7 +250,8 @@
         "observability/cscli",
         "observability/prometheus",
         "observability/usage_metrics",
-        "observability/pprof"
+        "observability/pprof",
+        "observability/utmstack"
       ]
     },
     {
