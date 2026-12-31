@@ -415,13 +415,15 @@ pre_eval:
 
 #### Arguments limit
 
-The WAF engine inspects at most `1000` arguments in the query string of a request, and at most `1000` in its body. Repeated keys count once per value (`a=1&a=2` is 2 arguments). To change this limit, call `SetArgumentsLimit(limit)` from an `on_load` hook. It applies to both bands, and the value must be a positive integer.
+The WAF engine inspects at most `1000` arguments in the query string of a request, and at most `1000` in its body. Repeated keys count once per value (`a=1&a=2` is 2 arguments). In a JSON body, each value counts as one argument, including each array element (`{"a": 1, "b": [2, 3]}` is 3 arguments). To change this limit, call `SetArgumentsLimit(limit)` from an `on_load` hook. It applies to both bands, and the value must be a positive integer.
 
 ```yaml
 on_load:
   - apply:
       - SetArgumentsLimit(5000)
 ```
+
+See [Troubleshooting](troubleshooting.md#requests-blocked-with-protocol-error-too_many_args) for a complete example, including how to load the custom config.
 
 ### `req` object
 
