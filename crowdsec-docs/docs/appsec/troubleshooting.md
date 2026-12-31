@@ -62,6 +62,41 @@ DEBU[2023-12-06 15:40:26] Rule matched                                  band=inb
 DEBU[2023-12-06 15:40:26] Finish evaluating rule                        band=inband name=appseclol rule_id=2145145579 type=appsec uuid=adc5ffc4-6080-432c-af93-7c76c79afc25
 ```
 
+## Requests blocked with `protocol error: too_many_args`
+
+> Applies to CrowdSec 1.8.3 and later
+
+A legitimate request is blocked, and the CrowdSec logs show:
+
+```
+protocol error too_many_args (arguments over SecArgumentsLimit were not inspected), dropping request
+```
+
+The request has more arguments than the WAF inspects: by default, `1000` in the query string and `1000` in the body. In a JSON body, each value counts as one argument, so applications sending large JSON documents can exceed the limit.
+
+To raise the limit, create a custom AppSec config:
+
+```yaml title="/etc/crowdsec/appsec-configs/args-limit.yaml"
+name: custom/args-limit
+on_load:
+  - apply:
+      - SetArgumentsLimit(2000)
+```
+
+Then add it to `appsec_configs` in your AppSec acquisition file, next to the configs you already use. It has no effect if it is not listed there:
+
+```yaml title="/etc/crowdsec/acquis.d/appsec.yaml"
+appsec_configs:
+  - custom/args-limit
+  - crowdsecurity/appsec-default
+```
+
+Restart CrowdSec to apply the change.
+
+The limit applies to all requests handled by this AppSec datasource. Set it just above what your application needs: inspecting more arguments uses more CPU.
+
+You can also [allow the error for specific requests](hooks.md#allowing-a-protocol-error), but the arguments over the limit are then not inspected.
+
 ## Authenticating with the AppSec Component
 
 :::note
